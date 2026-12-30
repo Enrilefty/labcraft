@@ -52,7 +52,8 @@ pub(crate) fn area(drawing: &Drawing, placed: usize, offset: Vec2) -> Option<Rec
 /// Where the pin of a terminal of the frame of the function that `layout` fixes is, in units (spec 11): outside its edge,
 /// beside its square, or beside the default that stands there (notation 2), so that it hides neither its wire nor its name.
 pub(crate) fn terminal_area(drawing: &Drawing, port: usize) -> Option<Rect> {
-    let found = drawing.ports.get(port).filter(|found| found.fixed)?;
+    // A notch has none, which would cover its wire: its tooltip says it.
+    let found = drawing.ports.get(port).filter(|found| found.fixed && found.placed.is_none())?;
     // An input of the function gives a value: it stands on the left edge.
     let centre = wiring::centre(found);
     let stands = [found.square, found.constant].into_iter().flatten().map(units).fold(Rect::from_pos(centre), Rect::union);
