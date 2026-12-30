@@ -94,7 +94,7 @@ fn no_default_is_grey_and_a_hole_is_an_error() {
         let marks: Vec<_> = texts(&edge.shapes).into_iter().filter(|(text, ..)| text == "?").map(|(_, token, _)| token).collect();
         assert_eq!(marks, [ink], "{default}");
         let outline = edge.shapes.iter().find_map(|shape| match shape {
-            Shape::Rect { x, y, width, height, paint, .. } if (*x, *y, *width, *height) == area => Some(paint.clone()),
+            Shape::Rect { x, y, width, height, paint, .. } if (*x, *y, *width, *height) == area => Some(*paint),
             _ => None,
         });
         assert_eq!(outline.map(|paint| paint.dashed), Some(dashed), "{default}");

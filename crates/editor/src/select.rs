@@ -367,7 +367,12 @@ pub(crate) fn hit(drawing: &Drawing, index: &Index, groups: &[usize], at: Pos2, 
         .enumerate()
         .filter(|(_, hint)| hint.selects.is_some() && visible(hint.within))
         .find(|(_, hint)| hint_rect(hint).contains(at))
-        .map(|(at_hint, _)| Hit::Terminal(at_hint));
+        .map(|(at_hint, _)| Hit::Terminal(at_hint))
+        // What stands outside of the function for an input is that input.
+        .or_else(|| {
+            crate::signature::default_under(drawing, at)
+                .and_then(|(port, _)| index.terminal(&crate::signature::frame_terminal(drawing.ports.get(port)?)?))
+        });
     if terminal.is_some() {
         return terminal;
     }

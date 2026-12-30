@@ -276,6 +276,15 @@ pub(crate) fn square_of(port: &Port) -> Option<egui::Rect> {
     port.square.filter(|_| port.placed.is_none()).map(crate::fields::units)
 }
 
+/// Whether `unit` is on what stands outside of the frame of the function for its input `port` (notation 2): the box of its default, or the
+/// `?` in its place, with the line and the terminal that join it to the square. Not on the square, however near the box is.
+pub(crate) fn is_outside(port: &Port, unit: Pos2) -> bool {
+    let Some(area) = port.constant.filter(|_| !port.input && frame_terminal(port).is_some()).map(crate::fields::units) else { return false };
+    let Some(square) = square_of(port) else { return area.expand(2.0).contains(unit) };
+    let joined = egui::Rect::from_min_max(Pos2::new(area.right(), square.top()), Pos2::new(square.left(), square.bottom()));
+    (area.expand(2.0).contains(unit) || joined.contains(unit)) && !square.contains(unit)
+}
+
 /// The input of the function whose default, or the `?` in its place, is under `unit`, and the box of it (notation 2): what a click there
 /// selects.
 pub(crate) fn default_under(drawing: &Drawing, unit: Pos2) -> Option<(usize, egui::Rect)> {
@@ -286,12 +295,8 @@ pub(crate) fn default_under(drawing: &Drawing, unit: Pos2) -> Option<(usize, egu
 /// index in [`Drawing::ports`], which of the two, and where it is.
 fn label_under(drawing: &Drawing, unit: Pos2) -> Option<(usize, LabelPart, egui::Rect)> {
     let default = drawing.ports.iter().enumerate().find_map(|(index, port)| {
-        let area = port.constant.filter(|_| !port.input && frame_terminal(port).is_some()).map(crate::fields::units)?;
-        let square = port.square.map_or(area, crate::fields::units);
-        let joined = egui::Rect::from_min_max(Pos2::new(area.right(), square.top()), Pos2::new(square.left(), square.bottom()));
-        // Its square is its terminal, however near the box is.
-        let there = (area.expand(2.0).contains(unit) || joined.contains(unit)) && !square_of(port).is_some_and(|square| square.contains(unit));
-        there.then_some((index, LabelPart::Default, area))
+        let area = is_outside(port, unit).then_some(port.constant?)?;
+        Some((index, LabelPart::Default, crate::fields::units(area)))
     });
     if default.is_some() {
         return default;

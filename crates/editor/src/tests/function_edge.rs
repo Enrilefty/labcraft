@@ -96,6 +96,23 @@ fn what_stands_outside_is_the_default_for_every_gesture() {
             let (ctx, mut canvas) = canvas_of(&drawn);
             double_click(&ctx, &mut canvas, at, 1.0);
             assert_eq!(canvas.field.as_ref().map(|field| field.text.as_str()), Some(text), "{caption} at {across}");
+            // Shift adds the input to the selection.
+            let (ctx, mut canvas) = canvas_of(&drawn);
+            let with_y = showing(&selecting(&[], &[], &["output y"]));
+            let (_, intents) = click_with(&ctx, &mut canvas, at, 1.0, egui::Modifiers::SHIFT, &with_y);
+            let Some(Intent::Select(both)) = intents.last() else { panic!("{caption} at {across}: {intents:?}") };
+            assert_eq!(both.terminals.len(), 2, "{caption} at {across}: {both:?}");
+            // A drag, with Alt too, moves the terminal.
+            for held in [egui::Modifiers::NONE, egui::Modifiers::ALT] {
+                let (ctx, mut canvas) = canvas_of(&drawn);
+                let intents = drag_holding(&ctx, &mut canvas, (at, at + Vec2::new(0.0, 160.0)), 1.0, held, &Shown::default());
+                let moved = matches!(intents.as_slice(), [Intent::MoveTerminal { terminal, .. }] if terminal == name);
+                assert!(moved, "{caption} at {across}, {held:?}: {intents:?}");
+            }
+            // A wire drawn back from an input of a node ends there, as on the square.
+            let (ctx, mut canvas) = canvas_of(&drawn);
+            let intents = drag_with(&ctx, &mut canvas, (port_of(&drawn, "b.b", true), at), 1.0, &Shown::default());
+            assert!(matches!(intents.as_slice(), [Intent::Wire { from, .. }] if from == caption), "{caption} at {across}: {intents:?}");
             let (target, menu) = menus::right_clicked(&drawn, at);
             assert!(matches!(target, Target::Terminal(_)), "{target:?}");
             let required = menu.iter().flatten().find(|line| line.entry == crate::menu::Entry::MakeRequired).expect("Make required");

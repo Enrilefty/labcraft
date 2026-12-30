@@ -184,7 +184,8 @@ impl Look {
             let lit = of_the_function.iter().any(|port| {
                 let Some(square) = port.square.map(fields::units) else { return ring(&[port]) };
                 match port.constant.map(fields::units) {
-                    Some(area) if at.x < square.left() => outline(area),
+                    // With Shift or Ctrl, which add the input to the selection, its square.
+                    Some(area) if at.x < square.left() => outline(area) || outline(square.expand(2.0)),
                     _ => outline(square.expand(2.0)),
                 }
             });

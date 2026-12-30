@@ -1295,11 +1295,12 @@ pub(crate) fn centre(port: &Port) -> Pos2 {
 }
 
 /// How far `at` is from the terminal `port`: from its centre, or none on the `?` of a hole, which stands for it, so that a
-/// wire starts and ends there (notation 2.6, #741), nor on the square that it is a terminal of ([`Port::square`]).
+/// wire starts and ends there (notation 2.6, #741), nor on the square that it is a terminal of ([`Port::square`]), nor on what stands
+/// outside of the function for an input of it, so that a wire ends there.
 pub(crate) fn distance(port: &Port, at: Pos2) -> f32 {
     let hole = port.constant.filter(|_| port.input && matches!(port.holds, Holds::Hole | Holds::Missing));
     let on_it = hole.into_iter().chain(port.square).any(|area| crate::fields::units(area).contains(at));
-    if on_it { 0.0 } else { centre(port).distance(at) }
+    if on_it || crate::signature::is_outside(port, at) { 0.0 } else { centre(port).distance(at) }
 }
 
 /// The square on the edge of a structure under `at`, in units (notation 5), by one of its terminals, which stands for it: that of
