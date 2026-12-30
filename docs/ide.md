@@ -400,6 +400,8 @@ itself: a report leaves by the hand of the user, who sees all of it first. The o
   (`ide.report_bug`) and the command palette; `Report a bug…` in the menu of a line of `Problems` (section 6); a click on a
   message of the status bar that refuses something for a bug of LabCraft, which its hover tells. It is in the window of the project, which comes to the front. The start page has the first two.
 - **What it asks.** `Bug`, `Idea` or `Question`, a title, a description, and how to answer the user, which may stay empty.
+  The title holds 200 characters. When some of what is typed or pasted does not fit, a line under the title says so.
+  It goes away when the title is shortened. After a picture is taken from the keyboard, Tab goes from its box to `Take again`.
   The description starts with the last error, when there is one and nothing is typed: a bug of LabCraft in `Problems`
   (`LC0099`), else what the status bar refused in the last 60 seconds *(proposed)*. Opened from a line of `Problems` or from a
   message, the form has that one, after what is typed already. What is typed stays when the form closes and when LabCraft

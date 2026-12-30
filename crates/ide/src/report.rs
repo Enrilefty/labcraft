@@ -167,6 +167,9 @@ pub struct Form {
     ended: Option<Result<(), NotSent>>,
     /// The main button takes the keyboard, which the end of a sending left to nobody.
     to_main: bool,
+    /// Give the box the keyboard back when the form returns from taking a picture.
+    to_picture: bool,
+    title_cut: bool,
     /// The frames before the title takes the keyboard, once: at the first one, a field behind the form does not know yet that a
     /// dialog shuts it out, and would end its edit ([`kit_shell::behind`]).
     enter: Option<u8>,
@@ -267,6 +270,7 @@ impl Form {
     /// Takes out what is typed and what is ticked.
     fn empty(&mut self, kept: &mut Kept) {
         *kept = Kept::default();
+        self.title_cut = false;
         (self.of_file, self.of_journal, self.picture) = (Part::Off, Part::Off, Picture::Off);
         self.changed();
     }
@@ -395,7 +399,15 @@ impl Form {
             });
         });
         ui.add_space(6.0);
-        let title = field(ui, "Title", TextEdit::singleline(&mut kept.title).char_limit(MOST_ON_A_LINE).return_key(None));
+        let mut edit = Title { text: std::mem::take(&mut kept.title), cut: false };
+        let title = field(ui, "Title", TextEdit::singleline(&mut edit).return_key(None));
+        kept.title = edit.text;
+        self.title_cut = edit.cut || (self.title_cut && !title.changed());
+        if self.title_cut {
+            ui.label(
+                RichText::new(format!("A title holds {MOST_ON_A_LINE} characters: the rest was cut.")).color(ui.visuals().warn_fg_color).small(),
+            );
+        }
         self.enter = match self.enter {
             Some(0) => {
                 title.request_focus();
@@ -437,7 +449,12 @@ impl Form {
         let mut on = !matches!(self.picture, Picture::Off);
         let mut take = false;
         const SAYS: &str = "Shows names, addresses and folders: nothing in it is hidden.";
-        if tick(ui, &mut on, true, "A picture of the window", SAYS) {
+        let picture = tick(ui, &mut on, true, "A picture of the window", SAYS);
+        if std::mem::take(&mut self.to_picture) {
+            picture.request_focus();
+        }
+        if picture.changed() {
+            self.to_picture = on && picture.has_focus();
             self.changed();
             self.picture = Picture::Off;
             take = on;
@@ -650,6 +667,40 @@ impl Form {
     }
 }
 
+/// The title tells the user when an insertion did not fit. Limit the insertion itself, so that typing in
+/// the middle of a full title never costs the last character.
+struct Title {
+    text: String,
+    cut: bool,
+}
+
+impl egui::TextBuffer for Title {
+    fn is_mutable(&self) -> bool {
+        true
+    }
+
+    fn as_str(&self) -> &str {
+        &self.text
+    }
+
+    fn insert_text(&mut self, text: &str, at: egui::text::CharIndex) -> usize {
+        let room = MOST_ON_A_LINE.saturating_sub(self.text.chars().count());
+        if let Some((end, _)) = text.char_indices().nth(room) {
+            self.cut = true;
+            return self.text.insert_text(text.get(..end).unwrap_or_default(), at);
+        }
+        self.text.insert_text(text, at)
+    }
+
+    fn delete_char_range(&mut self, range: std::ops::Range<egui::text::CharIndex>) {
+        self.text.delete_char_range(range);
+    }
+
+    fn type_id(&self) -> std::any::TypeId {
+        std::any::TypeId::of::<Self>()
+    }
+}
+
 /// A field under its name. Enter leaves the keyboard in one of a line: a field behind the form would take it.
 fn field(ui: &mut egui::Ui, name: &str, edit: TextEdit<'_>) -> egui::Response {
     let label = ui.label(RichText::new(name).weak());
@@ -658,13 +709,13 @@ fn field(ui: &mut egui::Ui, name: &str, edit: TextEdit<'_>) -> egui::Response {
     response
 }
 
-/// A box to tick, and under it what it can name. Whether it changed.
-fn tick(ui: &mut egui::Ui, on: &mut bool, enabled: bool, name: &str, says: &str) -> bool {
-    let changed = ui.add_enabled(enabled, egui::Checkbox::new(on, name)).on_disabled_hover_text("No function is shown").changed();
+/// A box to tick, and under it what it can name.
+fn tick(ui: &mut egui::Ui, on: &mut bool, enabled: bool, name: &str, says: &str) -> egui::Response {
+    let response = ui.add_enabled(enabled, egui::Checkbox::new(on, name)).on_disabled_hover_text("No function is shown");
     under(ui, |ui| {
         ui.label(RichText::new(says).weak().small());
     });
-    changed
+    response
 }
 
 /// What goes under a box, at its text.
@@ -685,7 +736,7 @@ fn part(ui: &mut egui::Ui, part: &mut Part, asks: Option<(&dyn Host, Value)>, na
     let mut on = part.is_on();
     // In place of what the box says: a line more would move the boxes under it for a frame or two.
     let says = if matches!(part, Part::Asked(_)) { "Reading…" } else { says };
-    let changed = tick(ui, &mut on, asks.is_some(), name, says);
+    let changed = tick(ui, &mut on, asks.is_some(), name, says).changed();
     if changed {
         *part = match asks {
             Some((host, params)) if on => Part::Asked(host.send(keys::BUG_REPORT, params)),

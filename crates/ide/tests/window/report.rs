@@ -231,6 +231,60 @@ fn a_problem_is_reported_with_its_own_file() {
     assert!(sent.starts_with("[Bug]") && sent.contains(&format!("broken.lcf:\n\n```text\n{BROKEN}```")), "{sent}");
 }
 
+#[test]
+fn the_keyboard_returns_to_the_picture_box() {
+    let mut harness = window(Prefs::default());
+    open(&mut harness);
+    for _ in 0..8 {
+        if harness.get_by_label(PICTURE).accesskit_node().is_focused() {
+            break;
+        }
+        press(&mut harness, Modifiers::NONE, Key::Tab);
+    }
+    assert!(harness.get_by_label(PICTURE).accesskit_node().is_focused(), "Tab reached the box");
+    press(&mut harness, Modifiers::NONE, Key::Space);
+    steps(&mut harness, 6);
+    assert!(harness.query_by_label("The picture of the window").is_some());
+    assert!(harness.get_by_label(PICTURE).accesskit_node().is_focused(), "the box kept the keyboard");
+    press(&mut harness, Modifiers::NONE, Key::Tab);
+    assert!(harness.get_by_label("Take again").accesskit_node().is_focused());
+    shot(&mut harness, "report-picture-tab");
+}
+
+#[test]
+fn the_form_says_when_the_title_was_cut() {
+    const CUT: &str = "A title holds 200 characters: the rest was cut.";
+    let mut harness = window(Prefs::default());
+    open(&mut harness);
+    let start: String = "The wire moved after a paste in Café. ".repeat(6).chars().take(199).collect();
+    let full = format!("{start}é");
+    harness.event(egui::Event::Paste(full.clone()));
+    steps(&mut harness, 3);
+    assert_eq!(holds(&harness, "Title"), full);
+    assert!(harness.query_by_label(CUT).is_none(), "nothing cut at exactly 200 characters");
+    press(&mut harness, Modifiers::COMMAND, Key::A);
+    harness.event(egui::Event::Paste(format!("{full}x")));
+    steps(&mut harness, 3);
+    assert_eq!(holds(&harness, "Title"), full);
+    assert!(harness.query_by_label(CUT).is_some(), "the last character was cut");
+    shot(&mut harness, "report-title-cut");
+    press(&mut harness, Modifiers::NONE, Key::Backspace);
+    assert_eq!(holds(&harness, "Title"), start);
+    assert!(harness.query_by_label(CUT).is_none(), "the title is shorter");
+    harness.event(egui::Event::Text("xy".to_owned()));
+    steps(&mut harness, 3);
+    assert_eq!(holds(&harness, "Title"), format!("{start}x"));
+    assert!(harness.query_by_label(CUT).is_some(), "typing past the limit");
+    press(&mut harness, Modifiers::NONE, Key::Home);
+    harness.event(egui::Event::Text("z".to_owned()));
+    steps(&mut harness, 3);
+    assert_eq!(holds(&harness, "Title"), format!("{start}x"), "inserting at the start kept the end");
+    press(&mut harness, Modifiers::COMMAND, Key::A);
+    press(&mut harness, Modifiers::NONE, Key::Backspace);
+    assert!(holds(&harness, "Title").is_empty());
+    assert!(harness.query_by_label(CUT).is_none());
+}
+
 /// The boxes stay under the pointer when the picture comes, at the smallest usual size of a window.
 #[test]
 fn the_picture_moves_no_box_above_it() {
