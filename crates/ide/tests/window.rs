@@ -6104,6 +6104,10 @@ fn install_now_says_what_it_stops_then_asks_the_app_for_the_download() {
     harness.get_by_label("Install now").click();
     steps(&mut harness, 2);
     assert!(harness.query_by_label("Install LabCraft 9.1.0").is_some());
+    assert!(harness.query_by_label_contains("will not open again by itself").is_some(), "an app that does not open again says so");
+    harness.state_mut().ide.set_opens_after_update(true);
+    steps(&mut harness, 2);
+    assert!(harness.query_by_label_contains("LabCraft opens again where you were").is_some());
     assert!(harness.state().outward.is_empty(), "nothing before the answer");
     harness.get_by_label("Cancel").click();
     steps(&mut harness, 2);
@@ -6124,6 +6128,15 @@ fn install_now_says_what_it_stops_then_asks_the_app_for_the_download() {
     steps(&mut harness, 2);
     harness.get_by_label("Install and close LabCraft").click();
     steps(&mut harness, 2);
+    harness.state_mut().ide.update_starting();
+    steps(&mut harness, 2);
+    assert!(harness.query_by_label("Starting the Windows Installer…").is_some());
+    assert!(harness.query_by_label("Cancel").is_none(), "too late to cancel");
+    let asked = harness.state().outward.len();
+    harness.key_press(egui::Key::Escape);
+    steps(&mut harness, 2);
+    assert!(harness.query_by_label("Starting the Windows Installer…").is_some(), "Escape leaves it");
+    assert_eq!(harness.state().outward.len(), asked);
     harness.state_mut().ide.update_failed("the download does not match its published SHA-256".to_owned());
     steps(&mut harness, 2);
     assert!(harness.query_by_label("The update stopped: the download does not match its published SHA-256.").is_some());

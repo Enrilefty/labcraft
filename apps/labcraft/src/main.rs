@@ -33,6 +33,7 @@ use labcraft::args::{self, Asked, Options};
 use labcraft::examples;
 use labcraft::frames::{self, Frames};
 use labcraft::install::{self, Installer, Step};
+use labcraft::reopen;
 use labcraft::send::Sender;
 use labcraft::session::{self, Handle, Opening};
 use labcraft::target;
@@ -392,13 +393,15 @@ fn open() -> ExitCode {
             let _ = writeln!(std::io::stdout(), "labcraft {}", env!("CARGO_PKG_VERSION"));
             return ExitCode::SUCCESS;
         }
+        Asked::Finish(finish) => return if reopen::finish(&finish) { ExitCode::SUCCESS } else { ExitCode::FAILURE },
         Asked::Open(options) => options,
     };
     // A file opens its project, and shows it (cli.md 8).
     if let Some(path) = options.folder.take() {
         match target::resolve(&path) {
             Ok(target) => {
-                options.folder = Some(target.folder);
+                // Whole, however it was typed: what a project had open is kept under its folder, and found again from any folder.
+                options.folder = Some(std::path::absolute(&target.folder).unwrap_or(target.folder));
                 options.file = target.file;
             }
             Err(message) => return wrong_usage(&message),
@@ -641,6 +644,8 @@ struct App {
     installer: Option<Installer>,
     /// A download cancelled, until its thread ends: a new one waits for it.
     cancelled: Option<Installer>,
+    /// `msiexec` being started, off the thread of the window: whether it runs, and the window closes.
+    handing: Option<Receiver<Result<(), String>>>,
 }
 
 impl App {
@@ -688,11 +693,13 @@ impl App {
             sender: Sender::of_the_process(),
             installer: None,
             cancelled: None,
+            handing: None,
         };
         app.ide.set_connects_agents(true);
         app.ide.set_reaches_hardware(true);
         app.ide.set_checks_updates(true);
         app.ide.set_sends_reports(app.sender.sends());
+        app.ide.set_opens_after_update(!reopen::is_administrator());
         app.ide.set_machine(labcraft_cli::machine::machine());
         app.settings_problem(problem);
         app.ide.set_lasting(Lasting::Window, not_kept(&report));
@@ -700,13 +707,42 @@ impl App {
             app.save_window();
         }
         app.recent_changed(ctx);
+        let said = app.updated();
         if let Some(folder) = app.options.folder.clone() {
             let file = app.options.file.take();
-            app.open(ctx, &folder, false, file, None);
+            app.open(ctx, &folder, false, file, said);
         } else {
-            app.start.problem = app.lost.take();
+            app.start.problem = app.lost.take().or(said);
         }
         app
+    }
+
+    /// The Windows Installer after which this window opens again did not end with 0 (ide.md 2): why, in the dialog of the
+    /// update, or the line to say once the project is open.
+    fn updated(&mut self) -> Option<String> {
+        let code = self.options.after_update.take()?;
+        match reopen::said(code, env!("CARGO_PKG_VERSION"), &std::env::temp_dir().join(install::FOLDER))? {
+            reopen::Said::Line(line) => Some(line),
+            reopen::Said::Stopped(why) => {
+                self.ide.update_failed(why);
+                None
+            }
+        }
+    }
+
+    /// What opens this window again on what it shows, from any folder: the options it was given, and its project.
+    fn again(&self) -> Options {
+        let whole = |path: &PathBuf| std::path::absolute(path).unwrap_or_else(|_| path.clone());
+        let folder = self.folder.as_ref().or(self.opening.as_ref().map(|opening| &opening.folder));
+        Options {
+            folder: folder.map(whole),
+            file: None,
+            lib_paths: self.options.lib_paths.iter().map(whole).collect(),
+            // Not when the user changed it since.
+            theme: self.options.theme.filter(|_| self.theme_given(&self.ide.prefs().settings).is_some()),
+            style: self.options.style.as_ref().map(whole),
+            after_update: None,
+        }
     }
 
     /// Opens a project, on `file` when it is given: in this window when it shows the start page, in a window of its own
@@ -780,13 +816,8 @@ impl App {
                 return;
             }
         };
-        for lib_path in &self.options.lib_paths {
-            command.arg("--lib-path").arg(lib_path);
-        }
-        if let Some(style) = &self.options.style {
-            command.arg("--style").arg(style);
-        }
-        command.arg("--").arg(file.map_or_else(|| folder.to_path_buf(), |file| folder.join(file)));
+        let target = file.map_or_else(|| folder.to_path_buf(), |file| folder.join(file));
+        command.args(Options { folder: Some(target), theme: None, ..self.options.clone() }.command_line());
         if let Err(error) = command.spawn() {
             self.ide.say(format!("a window of its own for {}: {error}", folder.display()));
         }
@@ -1031,8 +1062,40 @@ impl App {
         }
     }
 
-    /// What the download of the MSI did since the last frame: its progress, or, once it matches, `msiexec` started and
-    /// the window closed (ide.md 2).
+    /// `msiexec` on the MSI downloaded, and what opens LabCraft again after it (ide.md 2), off the thread of the window.
+    fn hand_over(&mut self, ctx: &egui::Context, msi: PathBuf) {
+        self.ide.update_starting();
+        let options = self.again();
+        let (sender, receiver) = std::sync::mpsc::channel();
+        let wake = ctx.clone();
+        let spawned = std::thread::Builder::new().name("labcraft-hand-over".to_owned()).spawn(move || {
+            let _ = sender.send(reopen::hand_over(&msi, options));
+            wake.request_repaint();
+        });
+        match spawned {
+            Ok(_) => self.handing = Some(receiver),
+            Err(error) => self.ide.update_failed(format!("the Windows Installer cannot start ({error})")),
+        }
+    }
+
+    /// Whether `msiexec` runs, once it is known: then the window closes. Its runs stop with it; Windows Installer goes on
+    /// alone.
+    fn handed(&mut self, ctx: &egui::Context) {
+        let Some(handing) = &self.handing else { return };
+        let started = match handing.try_recv() {
+            Ok(started) => started,
+            Err(TryRecvError::Empty) => return,
+            Err(TryRecvError::Disconnected) => Err("the Windows Installer cannot start (a bug of LabCraft)".to_owned()),
+        };
+        self.handing = None;
+        match started {
+            Ok(()) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+            Err(why) => self.ide.update_failed(why),
+        }
+    }
+
+    /// What the download of the MSI did since the last frame: its progress, or, once it matches, `msiexec` being started
+    /// (ide.md 2).
     fn installing(&mut self, ctx: &egui::Context) {
         let Some(installer) = &self.installer else { return };
         for step in installer.steps() {
@@ -1040,11 +1103,7 @@ impl App {
                 Step::Downloading(done, total) => self.ide.update_downloading(done, total),
                 Step::Ready(msi) => {
                     self.installer = None;
-                    match install::msiexec(&msi).spawn() {
-                        // Its runs stop with the window; Windows Installer goes on alone.
-                        Ok(_) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
-                        Err(error) => self.ide.update_failed(format!("the Windows Installer cannot start ({error})")),
-                    }
+                    self.hand_over(ctx, msi);
                     return;
                 }
                 Step::Failed(why) => {
@@ -1314,6 +1373,8 @@ impl eframe::App for App {
 
     fn logic(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         self.take_shows(ctx);
+        // Here and not in `ui`, which a window minimized meanwhile does not get: it would hold the installed program.
+        self.handed(ctx);
         craft_ui_shell::shell::embed::logic(ctx, || craft_ui_shell::shell::embed::CloseDecision::Close);
     }
 

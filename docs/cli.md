@@ -1184,6 +1184,9 @@ labcraft [--lib-path DIR]... [--theme light|dark] [--style FILE] [FOLDER | FILE]
   each time it is saved; when it does not exist, the window writes the defaults into it. A value unknown or out of its range leaves the values before, and `Problems` says why, with `Open the file`; colours below the
   contrasts of visual-notation 8 are taken, and said. It is a tool to tune the notation, not a preference: nothing
   else reads the file, and every export draws with the defaults.
+- `--after-update CODE` and `--finish-update …` are what LabCraft gives itself as it opens again after `Install now`
+  (ide.md 2): the exit code of the Windows Installer, when it is not 0, and the copy that waits for the installer, which opens no window. `--help`
+  does not list them.
 - `--help` and `--version` print and exit with 0. On Windows `labcraft` is a program of the window, which opens no
   console (#662): what it prints shows only when its output is redirected (`labcraft --version > file` in cmd) or
   read through a pipe (`labcraft --version | Out-String` in PowerShell, whose `>` does not wait for it), and

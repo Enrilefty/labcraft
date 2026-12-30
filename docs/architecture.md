@@ -2483,6 +2483,9 @@ pub struct CanvasResponse { pub intents: Vec<Intent>, pub gesture: Option<Gestur
   written as it changes and merged by project, whole: two windows, each on its project, lose nothing of the other's.
   Opening, the tabs and the windows go to the session before its first command (`Session::reopen`), which `view.open`
   puts back, and the places of the windows and the zooms to the window (`Ide::reopen`).
+- **After an update** (ide.md 2): `labcraft::reopen` copies the program beside the MSI and starts the copy, which starts `msiexec`, says on its
+  standard output that it runs, so that the window closes, waits for its exit code and for the end of the window, then starts the program that
+  `App Paths` names. Neither the elevated installer nor the MSI starts LabCraft.
 - **The computer of a report** (commands.md 6.8) is a `Machine` that each app gives to its session and to its window: the name
   and the version of the system, and the folder of the user, which a report writes `~`. `labcraft_cli::machine` reads it for `labcraft` and
   `labcraft-cli mcp`; the web page names itself, with no folder.

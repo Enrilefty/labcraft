@@ -324,6 +324,16 @@ pub fn find(root: &Path) -> Option<Entry> {
     (Path::new(&entry.project) == root).then_some(entry)
 }
 
+/// Whether a window shows the project at `root`, a canonical folder: its channel takes a connection. A file left by a
+/// window that did not close is not one.
+pub fn is_shown(root: &Path) -> bool {
+    find(root).is_some_and(|entry| reach(&entry).is_ok())
+}
+
+fn reach(entry: &Entry) -> std::io::Result<TcpStream> {
+    TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, entry.port)), CONNECT_WAIT)
+}
+
 /// Reads one line from `stream`, a byte at a time so that nothing that follows it is taken, all of it before
 /// `deadline`: at most [`MAX_HELLO`] bytes. Why not otherwise.
 #[expect(clippy::disallowed_methods, reason = "the command line and the desktop app, never built for WASM")]
@@ -447,8 +457,7 @@ pub fn show(entry: &Entry, file: &str) -> Result<(), NotAttached> {
 
 #[expect(clippy::disallowed_methods, reason = "the command line and the desktop app, never built for WASM")]
 fn connect_with(entry: &Entry, show: Option<&str>, elsewhere: Option<&Elsewhere>) -> Result<TcpStream, NotAttached> {
-    let address = SocketAddr::from((Ipv4Addr::LOCALHOST, entry.port));
-    let mut stream = TcpStream::connect_timeout(&address, CONNECT_WAIT).map_err(|_| NotAttached::NoWindow)?;
+    let mut stream = reach(entry).map_err(|_| NotAttached::NoWindow)?;
     let refused = |why: String| NotAttached::Refused(why);
     let deadline = std::time::Instant::now() + CONNECT_WAIT;
     let nonce = new_token().map_err(refused)?;

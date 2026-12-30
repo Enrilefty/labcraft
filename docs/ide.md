@@ -378,8 +378,14 @@ the latest) and the operator window (section 9: an operator sees their panel and
   does not match, or a release with no such file or no such line, is deleted and said in the dialog, and the update
   stops: `Open the release page` remains. A download that matches starts
   `msiexec /i FILE /passive REBOOT=ReallySuppress /l*v LOG`, its log beside the MSI, which asks Windows for the rights
-  of an administrator (the MSI is for every account of the computer) and shows its progress, and LabCraft closes, its runs stopped, without
-  starting again: the user starts the new version. The only other requests the window makes are the GET of
+  of an administrator (the MSI is for every account of the computer) and shows its progress, and LabCraft closes, its runs stopped.
+  **LabCraft opens again** once the installer has ended, on the same project, with the tabs and the windows that `Reopen tabs and
+  windows` gives back: the new version, or the one that was there when the installer was cancelled, which the window says, or failed, which the
+  dialog says with the folder of the log. A copy of `labcraft.exe` beside the MSI starts the installer, waits for it and opens the
+  installed program, with the rights of the user and never those of the installer; the update to another version takes it out. Where that copy cannot be written or started (a policy of the computer), the installer runs all the same and LabCraft does not open again. It opens nothing when a window shows
+  the project already, nor when the installer takes more than 30 minutes or the window that closes more than one *(proposed)*. When a file in use waits for the computer to
+  restart, the window says so. A window that runs as an administrator
+  would give its rights to that copy: it starts none, does not open again, and the dialog says so before it goes on. The only other requests the window makes are the GET of
   `SHA256SUMS` and that of the MSI, from the release, with the same User-Agent, and the report that the user sends ("A report", below).
 - **Turning it off.** The setting "check for updates" (`updates.check`, on by default) of the user only, since it is
   about the machine, not a rule of the team, and which an agent neither reads nor writes, as `updates.skipped`

@@ -1191,6 +1191,16 @@ impl Ide {
         self.updates.downloading(done, total);
     }
 
+    /// The MSI is there, and the Windows Installer is being started (ide.md 2, `Install now`): too late for `Cancel`.
+    pub fn update_starting(&mut self) {
+        self.updates.starting();
+    }
+
+    /// Whether the app opens again after `Install now`, as its dialog says before it goes on (ide.md 2).
+    pub fn set_opens_after_update(&mut self, opens: bool) {
+        self.updates.opens_again = opens;
+    }
+
     /// Why `Install now` stopped, said in its dialog.
     pub fn update_failed(&mut self, why: String) {
         self.updates.install_failed(why);
