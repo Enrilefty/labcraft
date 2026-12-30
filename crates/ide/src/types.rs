@@ -441,7 +441,7 @@ impl TypeList {
                 if self.query != before {
                     self.chosen = 0;
                 }
-                egui::ScrollArea::vertical().max_height(280.0).show(ui, |ui| {
+                crate::list::choices(ui).show(ui, |ui| {
                     let refused = self.refusal().map(str::to_owned);
                     for (at, row) in rows.iter().take(SHOWN).enumerate() {
                         let label = egui::Button::selectable(at == self.chosen, RichText::new(row).monospace());
