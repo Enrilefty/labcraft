@@ -349,7 +349,7 @@ impl<'a> Pass<'a> {
         }
         let facts = TypeFacts { libraries: self.ids.iter().enumerate().map(|(index, id)| (*id, index)).collect(), resources, ..TypeFacts::default() };
         let known_libraries =
-            loaded.iter().filter(|library| library.checked && !library.name.is_empty()).map(|library| library.name.as_str()).collect();
+            loaded.iter().filter(|library| library.checked).map(crate::load::Library::names_itself).filter(|name| !name.is_empty()).collect();
         let mut context = Context { declared, primitives, callables: HashMap::new(), facts, known_libraries };
         let atomic = self.judge_atomic(declared, &mut context);
         let mut all = Vec::with_capacity(loaded.len());
@@ -1426,7 +1426,7 @@ impl<'p, 'w, 'a> Walker<'p, 'w, 'a> {
             }
             Named::NoFunction(library) => {
                 let text = path_text(path, names);
-                self.say(Code::Lc2002, format!("unknown function `{text}`: the library `{library}` has no such function"), path.id);
+                self.say(Code::Lc2002, self.no_function(&text, &library), path.id);
             }
             Named::IsType => {
                 let text = path_text(path, names);
@@ -1561,7 +1561,7 @@ impl<'p, 'w, 'a> Walker<'p, 'w, 'a> {
             }
             Named::NoFunction(library) => {
                 let text = path_text(path, names);
-                self.say(Code::Lc2002, format!("unknown function `{text}`: the library `{library}` has no such function"), path.id);
+                self.say(Code::Lc2002, self.no_function(&text, &library), path.id);
             }
             Named::NotImported { library, known: true } => self.report_not_imported(library, path.id),
             Named::AlreadySaid => {}
@@ -1670,7 +1670,7 @@ impl<'p, 'w, 'a> Walker<'p, 'w, 'a> {
             }
             Named::NoFunction(library) => {
                 let text = path_text(&call.callee, self.names());
-                self.say(Code::Lc2002, format!("unknown function `{text}`: the library `{library}` has no such function"), call.callee.id);
+                self.say(Code::Lc2002, self.no_function(&text, &library), call.callee.id);
                 self.bind_nothing(call, type_args);
             }
             Named::IsType => {
@@ -1699,6 +1699,22 @@ impl<'p, 'w, 'a> Walker<'p, 'w, 'a> {
                 self.bind_nothing(call, type_args);
             }
             Named::AlreadySaid => self.bind_nothing(call, type_args),
+        }
+    }
+
+    /// Which library was read, when it is one of another folder (`docs/cli.md`, 3): its version may explain the mistake.
+    fn no_function(&self, text: &str, library: &str) -> String {
+        let target = match self.scope.file.imports.get(library) {
+            Some(Target::Library(target)) => self.context.declared.get(*target),
+            _ => None,
+        };
+        match target.and_then(|found| found.linked.as_ref()) {
+            Some(linked) => {
+                let version = linked.version.as_ref().map_or_else(String::new, |version| format!(" {}", cut_text(version)));
+                let function = text.rsplit('.').next().unwrap_or(text);
+                format!("unknown function `{text}`: the library `{library}`{version}, at `{}`, has no function `{function}`", cut_text(&linked.path))
+            }
+            None => format!("unknown function `{text}`: the library `{library}` has no such function"),
         }
     }
 
