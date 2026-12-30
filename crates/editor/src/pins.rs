@@ -9,8 +9,9 @@ use std::sync::OnceLock;
 use egui::{Pos2, Rect, Stroke, Vec2};
 use labcraft_diagram::{Drawing, path_segments};
 
+use crate::fields::units;
 use crate::view::Grid;
-use crate::{Frame, Theme};
+use crate::{Frame, Theme, wiring};
 
 /// The icon, as Lucide gives it.
 const SVG: &str = include_str!("../../../assets/icons/lucide/pin.svg");
@@ -49,12 +50,15 @@ pub(crate) fn area(drawing: &Drawing, placed: usize, offset: Vec2) -> Option<Rec
 }
 
 /// Where the pin of a terminal of the frame of the function that `layout` fixes is, in units (spec 11): outside its edge,
-/// beside it, so that it hides neither its wire nor its name.
+/// beside its square, or beside the default that stands there (notation 2), so that it hides neither its wire nor its name.
 pub(crate) fn terminal_area(drawing: &Drawing, port: usize) -> Option<Rect> {
     let found = drawing.ports.get(port).filter(|found| found.fixed)?;
     // An input of the function gives a value: it stands on the left edge.
-    let side = if found.input { 1.0 } else { -1.0 };
-    let centre = Pos2::new(found.x as f32, found.y as f32) / 100.0 + Vec2::new(side * (SIDE / 2.0 + 4.0), 0.0);
+    let centre = wiring::centre(found);
+    let stands = [found.square, found.constant].into_iter().flatten().map(units).fold(Rect::from_pos(centre), Rect::union);
+    let out = SIDE / 2.0 + 4.0;
+    let across = if found.input { stands.right() + out } else { stands.left() - out };
+    let centre = Pos2::new(across, centre.y);
     Some(Rect::from_center_size(centre, Vec2::splat(SIDE)))
 }
 

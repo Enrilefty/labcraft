@@ -2313,8 +2313,8 @@ impl Canvas {
             let port = from.filter(|_| inside.is_none()).and_then(|from| port_pressed(drawing, &self.index, from, zoom, &visible));
             // The same setting as for a wire (notation 2.6): Shift and Alt when Alt alone is the desktop's.
             let moves_terminal = shown.alt_routes(modifiers);
-            // A terminal of the frame of the function moves along its edge by its name, the pill of its default, or Alt on
-            // its dot; a plain drag on its dot draws a wire, as on any terminal (notation 2.6, #380). It goes before a
+            // A terminal of the frame of the function moves along its edge by its name, the box of its default, or Alt on
+            // its square; a plain drag on its square draws a wire, as on any terminal (notation 2.6, #380). It goes before a
             // structure near it.
             let of_the_function = |port: usize| drawing.ports.get(port).is_some_and(|found| found.frame && found.placed.is_none());
             // Its name first: at a small zoom, the reach of its dot covers the name beside it; not a dot of a node there, nor

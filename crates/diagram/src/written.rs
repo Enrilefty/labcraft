@@ -95,11 +95,24 @@ impl Types {
         if matches!(self.forms.get(at as usize), Some(Form::Error)) {
             return None;
         }
-        let mut writer = Writer { types: self, json: Scanner::new(json, VALUE_DEPTH), out: String::new(), cut: false };
-        match writer.value(at).and_then(|()| Ok(writer.json.end()?)) {
+        let (writer, ended) = self.write(json, at);
+        match ended {
             Ok(()) | Err(Stop::Full) => Some(writer.out),
             Err(Stop::Unfit) => None,
         }
+    }
+
+    /// As [`Types::text`], the text of the whole value: none for one that a tooltip shows a part of, or that the trace cut.
+    pub(crate) fn whole_text(&self, json: &str, ty: &str) -> Option<String> {
+        let (writer, ended) = self.write(json, *self.named.get(ty)?);
+        (ended.is_ok() && !writer.cut && !writer.shortened).then_some(writer.out)
+    }
+
+    /// Writes `json`, a value of the type `at`, up to where it stops.
+    fn write<'a>(&self, json: &'a str, at: u32) -> (Writer<'a, '_>, Result<(), Stop>) {
+        let mut writer = Writer { types: self, json: Scanner::new(json, VALUE_DEPTH), out: String::new(), cut: false, shortened: false };
+        let ended = writer.value(at).and_then(|()| Ok(writer.json.end()?));
+        (writer, ended)
     }
 }
 
@@ -192,6 +205,8 @@ struct Writer<'a, 't> {
     out: String,
     /// The trace cut a part of what was read: what comes after it in an object may be missing.
     cut: bool,
+    /// The trace gives a part of an array, a text or bytes, with their length.
+    shortened: bool,
 }
 
 impl Writer<'_, '_> {
@@ -213,6 +228,7 @@ impl Writer<'_, '_> {
                     self.cut = true;
                     return self.push(CUT);
                 }
+                self.shortened |= head_of(raw).is_some();
                 self.push(&single(form, raw).ok_or(Stop::Unfit)?)
             }
         }
@@ -236,7 +252,10 @@ impl Writer<'_, '_> {
             self.json.begin_object()?;
             match self.json.key(&mut first)?.as_deref() {
                 Some("$cut") => return self.mark(&mut first),
-                Some("$len") => len = Some(self.json.uint()?),
+                Some("$len") => {
+                    len = Some(self.json.uint()?);
+                    self.shortened = true;
+                }
                 _ => return Err(Stop::Unfit),
             }
             if self.json.key(&mut first)?.as_deref() != Some("$head") {

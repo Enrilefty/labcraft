@@ -20,7 +20,7 @@ A list opens on `f64[V]`, a number in volts: press Enter again. Do the same with
 **3. Add the multiplication.** Right-click in the empty space, just to the right of the frame. Type `mul` and press Enter: `×`
 appears, and the frame grows around it. Its two red `?` are inputs that wait for a wire.
 
-**4. Draw two wires.** Press on the dot of `voltage`, on the left edge of the frame, drag to the upper input of `×`, and
+**4. Draw two wires.** Press on the square of `voltage`, on the left edge of the frame, drag to the upper input of `×`, and
 release. Do the same from `current` to the lower input.
 
 **5. Name the result.** Right-click the dot on the right of `×`, then click `Make an output of the function`. The output

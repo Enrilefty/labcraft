@@ -9,7 +9,7 @@ use scrolling::{LONG, button};
 
 /// In the middle of the canvas, at 8 points from its right edge.
 const RIGHT: Pos2 = Pos2::new(1332.0, 200.0);
-/// The view that most tests start from: its middle at (227.5, 60), over the drawing, 470 × 116 units.
+/// The view that most tests start from: its middle at (227.5, 60), over the drawing, 494 × 116 units.
 const VIEW: Vec2 = Vec2::new(60.0, -10.0);
 
 /// [`LONG`] at 400 %, the corner of the view at `origin`.
@@ -48,7 +48,7 @@ fn hold(ctx: &egui::Context, canvas: &mut Canvas, (from, seconds): (f64, f64), c
 }
 
 /// A point of the canvas over nothing, inside the frame of the function: where a rectangle starts.
-const EMPTY: Pos2 = Pos2::new(205.0, 40.0);
+const EMPTY: Pos2 = Pos2::new(218.0, 40.0);
 
 #[test]
 fn the_speed_grows_toward_the_edge_and_an_edge_not_left_yet_gives_none() {
@@ -136,14 +136,14 @@ fn a_pointer_left_at_the_edge_takes_the_view_no_further_than_the_drawing_at_its_
         (delay, canvas.viewport().1)
     };
     assert_eq!(delay(2.05).0, Some(std::time::Duration::ZERO), "it scrolls: the next frame at once");
-    // 242.5 units to go, at 225 a second: there in less than 2 s. The right edge of the drawing, 470, is then at the middle
+    // 266.5 units to go, at 225 a second: there in less than 2 s. The right edge of the drawing, 494, is then at the middle
     // of the view, 167.5 units from its corner.
     let mut last = None;
     for at in 1..=40 {
         last = Some(delay(2.05 + f64::from(at) * 0.05));
     }
     let (last, origin) = last.unwrap();
-    near(origin, Vec2::new(302.5, -10.0));
+    near(origin, Vec2::new(326.5, -10.0));
     assert_ne!(last, Some(std::time::Duration::ZERO));
 }
 
@@ -157,7 +157,7 @@ fn a_rectangle_that_scrolled_selects_all_it_covers() {
     let mut intents = drag_to(&ctx, &mut canvas, (from, from + Vec2::new(40.0, 20.0), to), &shown);
     hold(&ctx, &mut canvas, (0.4, 0.1), 2, &shown);
     intents.extend(frame_shown(&ctx, &mut canvas, 0.6, vec![button(to, false)], &shown).2);
-    // From 205 to 60 + 22.5 + 333 = 415.5: `d` ends at 203, and `y` goes from 387 to 403.
+    // From 218 to 60 + 22.5 + 333 = 415.5: `d` ends at 216, and `y` goes from 400 to 416.
     assert_eq!(intents, vec![selecting(&["e", "f", "g", "h", "y"], &[], &[])]);
     near(canvas.viewport().1, VIEW + Vec2::new(22.5, 0.0));
 }
@@ -171,9 +171,9 @@ fn a_node_dragged_to_the_edge_goes_as_far_as_the_pointer_and_the_view_together()
     let mut intents = drag_to(&ctx, &mut canvas, (from, from + Vec2::new(40.0, 0.0), to), &shown);
     hold(&ctx, &mut canvas, (0.4, 0.1), 2, &shown);
     intents.extend(frame_shown(&ctx, &mut canvas, 0.6, vec![button(to, false)], &shown).2);
-    // From 195 units, at (195 - 60) × 4 = 540 points: 792 points, 198 units, and the 22.5 of the view: 220.5, 224 on the grid.
-    assert_eq!(from.x, 540.0);
-    assert_eq!(intents, vec![selecting(&["d"], &[], &[]), moving_of(&["d"], (224, 0))]);
+    // From 208 units, at (208 - 60) × 4 = 592 points: 740 points, 185 units, and the 22.5 of the view: 207.5, 208 on the grid.
+    assert_eq!(from.x, 592.0);
+    assert_eq!(intents, vec![selecting(&["d"], &[], &[]), moving_of(&["d"], (208, 0))]);
 }
 
 #[test]
@@ -368,12 +368,12 @@ fn a_rest_at_the_limit_does_not_count_when_the_view_has_room_again() {
     let shown = on_wire();
     let (ctx, mut canvas) = wire_by_clicks(&shown);
     hold(&ctx, &mut canvas, (2.0, 2.0), 40, &shown);
-    near(canvas.viewport().1, Vec2::new(302.5, -10.0));
+    near(canvas.viewport().1, Vec2::new(326.5, -10.0));
     // Five seconds there, then the corner: its first frame moves nothing, and a tenth of a second 22.5 units down.
     frame_shown(&ctx, &mut canvas, 9.0, vec![egui::Event::PointerMoved(Pos2::new(1332.0, 552.0))], &shown);
-    near(canvas.viewport().1, Vec2::new(302.5, -10.0));
+    near(canvas.viewport().1, Vec2::new(326.5, -10.0));
     hold(&ctx, &mut canvas, (9.0, 0.1), 2, &shown);
-    near(canvas.viewport().1, Vec2::new(302.5, 12.5));
+    near(canvas.viewport().1, Vec2::new(326.5, 12.5));
 }
 
 #[test]
@@ -413,7 +413,7 @@ fn a_segment_dragged_to_the_edge_goes_as_far_as_the_pointer_and_the_view_togethe
     let shown = Shown::default();
     let (ctx, mut canvas, _) = canvas_at(VIEW, &shown);
     // The wire from `c` to `d` is at 72 units, (72 + 10) × 4 = 328 points down.
-    let from = canvas.screen_of(Pos2::new(176.0, 72.0));
+    let from = canvas.screen_of(Pos2::new(188.0, 72.0));
     assert_eq!(from.y, 328.0);
     drag_to(&ctx, &mut canvas, (from, from + Vec2::new(0.0, 60.0), Pos2::new(from.x, 552.0)), &shown);
     hold(&ctx, &mut canvas, (0.4, 0.1), 2, &shown);
@@ -425,18 +425,18 @@ fn a_segment_dragged_to_the_edge_goes_as_far_as_the_pointer_and_the_view_togethe
 #[test]
 fn a_frame_resized_at_the_edge_grows_as_far_as_the_pointer_and_the_view_together() {
     let shown = Shown::default();
-    // The right edge of the frame of the function, at 451 units: (451 - 200) × 4 = 1004 points.
+    // The right edge of the frame of the function, at 472 units: (472 - 200) × 4 = 1088 points.
     let start = Vec2::new(200.0, -10.0);
     let (ctx, mut canvas, drawn) = canvas_at(start, &shown);
-    let from = canvas.screen_of(Pos2::new(451.0, 40.0));
-    assert_eq!(from.x, 1004.0);
+    let from = canvas.screen_of(Pos2::new(472.0, 40.0));
+    assert_eq!(from.x, 1088.0);
     let to = Pos2::new(1332.0, from.y);
     drag_to(&ctx, &mut canvas, (from, from + Vec2::new(40.0, 0.0), to), &shown);
     hold(&ctx, &mut canvas, (0.4, 0.1), 2, &shown);
     let intents = frame_shown(&ctx, &mut canvas, 0.6, vec![button(to, false)], &shown).2;
-    // 328 points, 82 units, and the 22.5 of the view: 104.5, 104 on the grid. The size goes from the origin of the body.
+    // 244 points, 61 units, and the 22.5 of the view: 83.5, 80 on the grid. The size goes from the origin of the body.
     let body = &drawn.bodies[0];
-    let size = ((45_100 - body.origin.0) / 100 + 104, (body.frame.1 + body.frame.3 - body.origin.1) / 100);
+    let size = ((47_200 - body.origin.0) / 100 + 80, (body.frame.1 + body.frame.3 - body.origin.1) / 100);
     assert_eq!(intents, vec![Intent::Resize { structure: None, size: Some(size) }]);
 }
 
@@ -459,9 +459,9 @@ fn a_structure_drawn_to_the_edge_by_clicks_or_by_a_drag_reaches_the_pointer() {
             frame_shown(&ctx, &mut canvas, 0.6, vec![button(RIGHT, false)], &shown).2
         };
         near(canvas.viewport().1, VIEW + Vec2::new(22.5, 0.0));
-        // On the grid of 8 of the frame, from 19: the corner at 205 goes to 203, the other at 60 + 22.5 + 333 = 415.5 to 419.
+        // On the grid of 8 of the frame, from 24: the corner at 218 goes to 216, the other at 60 + 22.5 + 333 = 415.5 to 416.
         let Some(Intent::Structure { size, .. }) = intents.last() else { panic!("{intents:?}") };
-        assert_eq!(size.0, 216, "by clicks: {clicks}");
+        assert_eq!(size.0, 200, "by clicks: {clicks}");
     }
 }
 

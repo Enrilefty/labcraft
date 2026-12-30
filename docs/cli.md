@@ -909,7 +909,8 @@ does not exist or cannot be read, is data: `LC7004` for each function, `LC7101` 
 - **The drawing of the notation**, with its font named and not embedded (notation 2.3), and its colors as
   CSS variables named after the tokens, light and dark under `prefers-color-scheme` (notation 8).
   `--theme light` or `--theme dark` writes one theme only, without the media query. The `viewBox` holds
-  the frame of the function and 16 units around it, and above the frame the banner of a trace,
+  the frame of the function, what stands outside of it (its squares and the defaults of its inputs, notation 2) and 16 units
+  around them, and above the frame the banner of a trace,
   when there is one, which makes the image taller (notation 6.1), and one unit is one pixel at 100%.
 - **The colours of the types.** Each data wire, its terminals and its name have the colour of its type (notation 4.3), as
   in the window with its settings by default. `--one-ink` draws them all in one neutral ink, for a page printed in black
@@ -949,7 +950,7 @@ does not exist or cannot be read, is data: `LC7004` for each function, `LC7101` 
     `mark.invalid`: each wire it names drawn again, from its source to the terminal it names
     (notation 4.2), and for `LC5025` the open wire alone, not the other wires of its value; else the node it
     names, outlined 3 units around its block; else the frame of the function. The names at the terminals
-    of a frame, and the constants of their defaults, stay over a wire drawn again, as over any wire
+    of a frame stay over a wire drawn again, as over any wire
     (notation 5): the mark holds them too, after its wires. A
     warning has no mark: the report lists it. On a function that is not drawn, each line of a diagnostic is its
     mark. Which diagnostics an SVG shows does not depend on `--max-report`;

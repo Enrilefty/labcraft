@@ -324,9 +324,10 @@ fn through_waypoints(nodes: &[(i64, &str)], output: Option<&str>) -> Vec<Vec<(i6
 /// 2.2): on the wire of the output, on a branch of it, and on one of two wires that start on each other, the first of which runs from `x`.
 #[test]
 fn a_branch_starts_on_a_wire_that_comes_after_it() {
+    // The frame is 640 wide, and the terminal of `o` 8 inside its right edge.
     let trunk = [(135, 96), (151, 96), (151, 72)];
     let path = |start: &[(i64, i64)], rest: &[(i64, i64)]| [start, rest].concat();
-    let to_o = path(&trunk, &[(216, 72), (216, 56), (640, 56)]);
+    let to_o = path(&trunk, &[(216, 72), (216, 56), (632, 56)]);
     let on_o = path(&trunk, &[(184, 72), (184, 136), (320, 136)]);
     let o = Some("(151, 72) (216, 56)");
     assert_eq!(through_waypoints(&[(136, "(184, 72) (184, 136)")], o), [on_o.clone(), to_o.clone()]);

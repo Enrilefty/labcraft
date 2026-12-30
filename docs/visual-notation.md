@@ -61,8 +61,13 @@ Craft family:
   them (`fn check_voltage`), as a structure shows its keyword in its header,
   its inputs as terminals on the left
   edge, its outputs on the right edge, as a structure has, but no outline and no fill (5), in signature order, except `err`, which is at the bottom of each
-  edge (2.1); terminals moved by hand keep the height they were given ([2.4](diagram-editing.md)). An optional input shows its default value next to
-  its terminal (`low ◂ 220 V`). The `///` documentation is the tooltip of the title.
+  edge (2.1); terminals moved by hand keep the height they were given ([2.4](diagram-editing.md)). The `///` documentation is the tooltip of the title.
+- **What crosses the edge of the function** does so as at the edge of a structure (5), by a full square across the edge, in the
+  colour of its type, with its terminal inside, 8 from the edge. Outside of the frame stands what the function is given and what it
+  shows; inside, what it does with it. The default of an input, a `?` left to write and the `none` of an `err` stand
+  outside, left of the square, joined to a terminal outside, 8 from the edge too, as a constant given to a structure is (5.1). Where
+  nothing stands outside, there is no terminal there: an input without a default, an output. An element parameter (spec 10.1)
+  crosses nothing: its mark stays on the edge (3.1).
 - Orthogonal wires, rounded corners (radius 6). Grid of 8 units.
 - Canvas units: 1 unit = 1 logical pixel at 100% zoom; `node x at (40, 80)` places the top-left corner
   of the node, from the origin of the frame that holds it (spec 11).
@@ -153,12 +158,13 @@ are the nodes that a `layout` section does not place (spec 11).
   first node it feeds or that feeds it, as far as that order allows and at least 24 apart; the error terminal on
   the axis, at the bottom of its edge, and every other terminal at least 24 above it; the two squares of a register at
   one height. Each has its name inside the
-  frame, with its unit and the default of an input (`low ◂ 220 V`). An error that crosses a body with no node
+  frame, with its unit; the default of an input is outside (2). The squares and the defaults that reach left of the frame of
+  the function move the whole drawing right, by whole steps of the grid. An error that crosses a body with no node
   on its way still has its straight line.
 - **A partial `layout` section.** The nodes it places never move. A frame grows upward to hold the nodes that
   they push out of it; the positions of the file are still measured from the corner it has without
   them. It grows to the left in the same way, for a node placed left of its corner (spec 11), and in the function for one
-  nearer than `place.stack` (24) to its left edge ([2.4](diagram-editing.md)): as far as the names of the
+  nearer than `place.stack` (24) to the terminals inside its left edge, so than 32 to that edge, or than 24 when it has none ([2.4](diagram-editing.md)): as far as the names of the
   terminals on its left edge and the channel of their wires need before that node, on the grid of 8, those terminals
   going with the edge; the arms of a `match`, a `handle` or an `events` keep one left edge. What it grows upward
   stands above the block of its structure: a node that it would cover moves up out of its way, as out of the way of a
@@ -242,7 +248,7 @@ are the nodes that a `layout` section does not place (spec 11).
   last, which the wires go round; its wires reach it in the channel before the first and leave it in the channel after
   the last. A channel too narrow for its vertical segments, 8 apart with their margins, between the names of the
   terminals of its two columns takes the gap between their blocks, across those names; the first channel comes back
-  over the names of the terminals of the frame too, as far as the edge of the frame, before the names of the node after
+  over the names of the terminals of the frame too, as far as those terminals, before the names of the node after
   it when it can, otherwise before its block; narrower still, its vertical segments come closer than 8, on the grid of
   one unit, down to the edges of two blocks that touch. Each vertical segment counts only the nodes beside it at its
   own heights, less than 16 above or below (#826). On its left, a node that the file places counts at its
@@ -915,7 +921,7 @@ trunk is drawn in the style of the value, its junctions in its paint, the order 
 trunk, whichever reader comes first (#284).
 
 - A terminal is `node.terminal` across (6 units), centred on the edge of its node; that of a value that crosses the edge
-  of a structure is beside its square, 8 from the edge (5), and of an array it has one bracket there, on the side of its
+  of a structure or of the function is beside its square, 8 from the edge (5), and of an array it has one bracket there, on the side of its
   wire, for each dimension. Its shape points right on the left
   and the right side; on the top and the bottom side it is turned a quarter, pointing into the block for an input and
   out of it for an output (3.2, #535). The `ƒ` of a function is the glyph of the font (2.3), its ink as tall as a
@@ -1052,8 +1058,9 @@ chain crosses the frame in a straight line (2.1).
   A terminal without a square is that of a value that stops at the edge: the selector of a `match` or a `handle`, a notifier
   or a duration that an `events` waits on (5.3), an `until`. An output of a loop bound to `_` has its terminal outside
   hollow, as that of a node (3.1). A click on the square selects it, and one beside it the terminal of that side
-  ([2.6](diagram-editing.md)); a double-click or a wire dropped on it reaches the nearer of its two terminals that takes it. The name of a terminal of a loop starts 16 from the edge, past the square, 4 further for
-  each dimension of an array.
+  ([2.6](diagram-editing.md)); a double-click or a wire dropped on it reaches the nearer of its two terminals that takes it. The name of a terminal of a loop or of the function starts 16 from the edge, past the square, 4 further for
+  each dimension of an array. The square of an input or of an output of the function (2) is full; having one terminal, it is that
+  terminal for a click, a drag and a wire.
 - **Outer values** used inside (spec 6): the wire crosses the edge by its square, its **notch**. A value that is also the selector of a `match` or a `handle` enters by the
   selector, which serves as its notch: one wire outside, not two side by side. The developer can still
   give it a notch of its own, which the `layout` section keeps (spec 11). The notches of a frame (a loop, a `match`, a
@@ -1247,9 +1254,10 @@ the run writes (`labcraft-trace/1`, [commands.md](commands.md), section 8).
   - **The name of the wire** follows the bubble when the segment has room (section 4): where the bubble covers it,
     it is hidden under the fill of the frame and written again just after the bubble; it is otherwise in the tooltip
     while the values are shown.
-  - **Other starts.** An input of the function shows its value at its terminal on the edge of the frame, in place
-    of the pill of its default, at least as wide as that pill, unless it would leave the frame or cover a node, its
-    value then read on hover; an input without a default, as any other start of a wire, above the wire that leaves it. A value that a register, a branch or a bus binds has its bubble where it starts
+  - **Other starts.** An input of the function shows its value as any other start of a wire, above the wire that leaves it; one
+    that nothing reads, after its name, unless it would leave the frame or cover a node, its value then read on hover. Its default stays
+    outside, its box in `ink.muted` when the run was given another value: the two are compared as values, `0.5 V` and `500 mV` being
+    one; when the drawing cannot tell, as for a value cut, it stays as it is. A value that a register, a branch or a bus binds has its bubble where it starts
     inside the frame: the terminal inside of a register, the bound terminal of a branch, the top of a bus.
   - **Inputs.** Hovering or selecting a node also shows the values at its input terminals, to the left of each,
     side by side as those of outputs, each ending 4 units before the start of the one below, 5 units above their
@@ -1628,7 +1636,7 @@ always draws with the defaults. Only the colours may become a choice of the deve
 | `place.off_axis` | 40 units | 0 to 160 | 2.1 | Between the error chain and the nodes above it. |
 | `place.straighten` | 48 units | 0 to 192 | 2.1 | The most a body grows, up or down, to straighten the wires between neighbours; 0 straightens none. |
 | `place.slot` | 24 units | 12 to 96 | 2.1 | Between two terminals of a frame, and above the error chain. |
-| `place.label_start` | 12 units | 0 to 48 | 2.1 | From a terminal of a frame to its label. |
+| `place.label_start` | 12 units | 0 to 48 | 2.1 | From the edge of a frame to the mark of its title, and to the name of a terminal that has no square there. |
 | `place.label_above` | 4 units | 0 to 16 | 2.1 | Between the label of a structure and its frame. |
 | `frame.header` | 24 units | 16 to 128 | 5 | The title of a structure. |
 | `frame.pad` | 16 units | 0 to 64 | 5 | Inside a frame, on each side. |

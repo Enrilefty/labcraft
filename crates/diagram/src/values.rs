@@ -9,7 +9,7 @@
 
 use std::borrow::Cow;
 use std::cell::RefCell;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
 use labcraft_trace::json::Scanner;
@@ -18,7 +18,7 @@ use labcraft_types::{Code, Diagnostic, cut_text};
 
 use crate::graph::{self, Edge, End, Graph, Kind, StructureKind};
 use crate::place::{self, Placement};
-use crate::shape::{Drawing, Paint, Shape, Token};
+use crate::shape::{Colour, Drawing, Paint, Run, Shape, Token};
 use crate::short::{DEPTH, Short, head_of, short, whole};
 use crate::size::{self, Text};
 use crate::style;
@@ -40,11 +40,8 @@ const HATCH: i64 = 849;
 pub struct TracePlan {
     /// The inputs of the function, in the order of its signature.
     pub inputs: Vec<PlanWire>,
-    /// Where the value of each input shows when no wire leaves it, or when it has a default: the start of the pill of its
-    /// default, on the edge of the frame, and the middle of its line.
+    /// Where the value of each input shows when no wire leaves it: after its name, at the middle of its line.
     pub anchors: Vec<(i64, i64)>,
-    /// The width of the pill of the default of each input, whose place its value takes (notation 6.1); 0 without one.
-    pub defaulted: Vec<i64>,
     /// The nodes, in the order of the graph: those of [`Expected`].
     pub nodes: Vec<PlanNode>,
     /// The bodies, in the order of the graph.
@@ -175,13 +172,12 @@ pub fn plan(graph: &Graph<'_>, placement: &Placement, placed: &[Option<usize>]) 
             body.depth = frame.depth;
         }
     }
-    // The inputs of the function, and where each shows its value: where the pill of its default starts.
+    // The inputs of the function, and where each that no wire leaves shows its value: after its name.
     if let (Some(body), Some(frame)) = (graph.bodies.first(), placement.frames.first()) {
         for (terminal, &height) in body.left.iter().zip(&frame.left) {
             plan.inputs.push(PlanWire { name: terminal.terminal.name.clone(), ty: terminal.terminal.ty_text.clone(), passes: false });
             let label = place::TerminalLabel::of(terminal);
             plan.anchors.push((label.at(false, frame.x).constant, frame.y + height));
-            plan.defaulted.push(label.constant.as_ref().map_or(0, |constant| constant.width));
         }
     }
     for (index, node) in graph.nodes.iter().enumerate() {
@@ -275,7 +271,7 @@ fn sources(graph: &Graph<'_>, plan: &mut TracePlan) -> Sources {
     for (body, of) in graph.bodies.iter().enumerate() {
         // Each start once, its index given before it is worked out: a carry passed on unchanged names itself.
         let starts: Vec<End> = {
-            let mut seen = std::collections::HashSet::new();
+            let mut seen = HashSet::new();
             let wires = of.wires.iter().map(|wire| wire.from);
             let frame = of.left.iter().enumerate().filter(|(_, terminal)| terminal.edge != Edge::Notch).map(|(index, _)| End::Left(index));
             wires.chain(frame).filter(|start| seen.insert(*start)).collect()
@@ -502,8 +498,8 @@ pub struct Overlay {
     /// The width of the image, when the banner needs more than the drawing: its text is never cut (notation 6.1).
     pub width: i64,
     pub banner: Vec<Shape>,
-    /// The veils over the arms that the run did not take, the hatching of the nodes it skipped, the outlines and badges
-    /// of the nodes that produced an error, the counters of the loops: under the bubbles.
+    /// The defaults that the run did not use, the veils over the arms that it did not take, the hatching of the nodes it
+    /// skipped, the outlines and badges of the nodes that produced an error, the counters of the loops: under the bubbles.
     pub under: Vec<Layer>,
     pub bubbles: Vec<Bubble>,
     /// The arm that the run took in each `match` and `handle` it reached, by the key of the structure: the tab shown by
@@ -859,6 +855,10 @@ fn overlay(drawing: &Drawing, trace: &Trace, judged: &Judged, choice: &Choice, p
     overlay.stale = stale;
     banner(drawing, trace, judged, &mut overlay);
     let outside = under(drawing, &reading, &contexts, choice, picture, &mut overlay);
+    let left_aside = defaults_not_used(drawing, trace);
+    if !left_aside.is_empty() {
+        overlay.under.push(Layer { shapes: left_aside, ..Layer::default() });
+    }
     // The loops reached, for the selectors of the viewer.
     for (index, node) in plan.nodes.iter().enumerate() {
         if let (PlanKind::Loop { key, .. }, Some(iters)) = (&node.kind, context_of(node)) {
@@ -876,8 +876,8 @@ fn overlay(drawing: &Drawing, trace: &Trace, judged: &Judged, choice: &Choice, p
         title: String,
         short: Short,
         group: Option<usize>,
-        /// An input of the function shows its value where the pill of its default starts, at least as wide.
-        anchor: Option<((i64, i64), i64)>,
+        /// An input of the function that no wire leaves shows its value after its name.
+        anchor: Option<(i64, i64)>,
         node: Option<u32>,
     }
     let mut found: Vec<Found> = Vec::new();
@@ -901,25 +901,21 @@ fn overlay(drawing: &Drawing, trace: &Trace, judged: &Judged, choice: &Choice, p
         if !wire.starts {
             continue;
         }
-        let (key, anchor, node) = match plan.sources.get(source as usize) {
+        let (key, node) = match plan.sources.get(source as usize) {
             Some(Source::Input(input)) => {
                 if let Some(slot) = inputs_wired.get_mut(*input as usize) {
                     *slot = true;
                 }
-                let pill = plan.defaulted.get(*input as usize).copied().unwrap_or(0);
-                let anchor = plan.anchors.get(*input as usize).copied().filter(|_| pill > 0).map(|at| (at, pill));
-                ((0, *input, 0), anchor, None)
+                ((0, *input, 0), None)
             }
-            Some(Source::Output { node, wire }) => {
-                ((1, plan.nodes.get(*node as usize).map_or(u32::MAX, |node| node.order), *wire), None, Some(*node))
-            }
+            Some(Source::Output { node, wire }) => ((1, plan.nodes.get(*node as usize).map_or(u32::MAX, |node| node.order), *wire), Some(*node)),
             _ => {
                 // A value that a frame binds: in the order of its structure.
                 let order = plan.bodies.get(wire.body).map_or(u32::MAX, |body| body.order);
-                ((1, order, u32::MAX / 2 + u32::try_from(index).unwrap_or(0)), None, None)
+                ((1, order, u32::MAX / 2 + u32::try_from(index).unwrap_or(0)), None)
             }
         };
-        found.push(Found { key, wire: wire.value.clone(), title, short: shown, group: Some(index), anchor, node });
+        found.push(Found { key, wire: wire.value.clone(), title, short: shown, group: Some(index), anchor: None, node });
     }
     // The inputs that no wire leaves still show their value at their terminal.
     for (input, wired) in inputs_wired.iter().enumerate() {
@@ -935,7 +931,7 @@ fn overlay(drawing: &Drawing, trace: &Trace, judged: &Judged, choice: &Choice, p
             title: title_of(json, &planned.ty, &plan.types),
             short: shown,
             group: None,
-            anchor: plan.anchors.get(input as usize).copied().map(|at| (at, plan.defaulted.get(input as usize).copied().unwrap_or(0))),
+            anchor: plan.anchors.get(input as usize).copied(),
             node: None,
         });
     }
@@ -948,7 +944,7 @@ fn overlay(drawing: &Drawing, trace: &Trace, judged: &Judged, choice: &Choice, p
     let mut layers: Vec<Option<Layer>> = vec![None; found.len()];
     let mut by_node: BTreeMap<u32, Vec<usize>> = BTreeMap::new();
     for (at, item) in found.iter().enumerate() {
-        if let (Some(node), None) = (item.node, item.anchor) {
+        if let Some(node) = item.node {
             by_node.entry(node).or_default().push(at);
         }
     }
@@ -975,7 +971,7 @@ fn overlay(drawing: &Drawing, trace: &Trace, judged: &Judged, choice: &Choice, p
             continue;
         }
         let layer = match item.anchor {
-            Some((anchor, least)) => bubble_at(drawing, anchor, least, &item.short, stale, &mut obstacles),
+            Some(anchor) => bubble_at(drawing, anchor, &item.short, stale, &mut obstacles),
             None => bubble_at_wire(drawing, item.group, &item.short, stale, None, &mut obstacles),
         };
         if let Some(slot) = layers.get_mut(at) {
@@ -1198,12 +1194,12 @@ fn name_after(drawing: &Drawing, group: Option<usize>, bubble: Area, end: i64, o
     shapes
 }
 
-/// A bubble at the terminal of an input of the function, in place of the pill of its default, which it covers; none
-/// when it would leave the frame of the function or cover one of its nodes: its value is then read on hover.
-fn bubble_at(drawing: &Drawing, (x, y): (i64, i64), least: i64, short: &Short, stale: bool, obstacles: &mut Obstacles) -> Layer {
+/// A bubble after the name of an input of the function that no wire leaves; none when it would leave the frame of the
+/// function or cover one of its nodes: its value is then read on hover.
+fn bubble_at(drawing: &Drawing, (x, y): (i64, i64), short: &Short, stale: bool, obstacles: &mut Obstacles) -> Layer {
     let text = Text::new(&short.text, size::any_text(), size::medium());
     let top = y - style::probe_height() / 2;
-    let width = (text.width + 2 * style::padding()).max(least);
+    let width = text.width + 2 * style::padding();
     let area = (x, top, x + width, top + style::probe_height());
     let inside = drawing.bodies.first().is_none_or(|body| {
         let (fx, _, fw, _) = body.frame;
@@ -1268,6 +1264,48 @@ fn banner(drawing: &Drawing, trace: &Trace, judged: &Judged, overlay: &mut Overl
         },
         shown.at(left + style::padding(), top + height / 2, "node.title"),
     ];
+}
+
+/// The boxes of the defaults that the run did not use, the input having been given another value, in `ink.muted` over the drawing
+/// (notation 6.1).
+fn defaults_not_used(drawing: &Drawing, trace: &Trace) -> Vec<Shape> {
+    let plan = &drawing.trace;
+    // A default too long for a field has no literal, and nothing to compare.
+    let with_a_default = |port: &&crate::Port| port.frame && !port.input && port.placed.is_none() && !port.literal.is_empty();
+    let defaults: HashMap<&str, &str> =
+        drawing.ports.iter().filter(with_a_default).map(|port| (port.caption.as_str(), port.literal.as_str())).collect();
+    let is_unused = |input: usize, planned: &PlanWire| -> Option<bool> {
+        let (default, json) = (*defaults.get(planned.name.as_str())?, trace.input(input)?.trim());
+        match default {
+            "none" => Some(json != "null"),
+            literal => crate::given::differs(literal, &plan.types.whole_text(json, &planned.ty)?, &planned.ty),
+        }
+    };
+    let unused = plan.inputs.iter().enumerate().filter(|(input, planned)| is_unused(*input, planned) == Some(true));
+    let unused: HashSet<&str> = unused.map(|(_, planned)| planned.name.as_str()).collect();
+    let edges = drawing.groups.iter().filter_map(|group| Some((group.terminals.as_ref()?, &group.shapes)));
+    let boxes = edges.flat_map(|(of, shapes)| of.defaults.iter().map(move |(input, stretch)| (input, shapes.get(stretch.0..stretch.1))));
+    let found = boxes.filter(|(input, _)| unused.contains(input.as_str())).filter_map(|(_, shapes)| shapes);
+    found.flatten().cloned().map(muted).collect()
+}
+
+/// A shape of the box of a constant, its ink in `ink.muted` and its ground as it is.
+fn muted(shape: Shape) -> Shape {
+    const INK: Token = "ink.muted";
+    let ink = |paint: Paint| {
+        let fill = paint.fill.map(|fill| if fill.token() == Some("pill.fill") { fill } else { Colour::Token(INK) });
+        Paint { fill, stroke: paint.stroke.map(|_| Colour::Token(INK)), ..paint }
+    };
+    match shape {
+        Shape::Rect { x, y, width, height, radius, paint } => Shape::Rect { x, y, width, height, radius, paint: ink(paint) },
+        Shape::Circle { x, y, radius, paint } => Shape::Circle { x, y, radius, paint: ink(paint) },
+        Shape::Poly { points, closed, paint } => Shape::Poly { points, closed, paint: ink(paint) },
+        Shape::Text { x, y, size, width, runs, detail, ground } => {
+            let runs = runs.into_iter().map(|run| Run { token: INK, ..run }).collect();
+            Shape::Text { x, y, size, width, runs, detail, ground }
+        }
+        other => other,
+    }
 }
 
 /// The veils over the arms that the run did not take, the hatching of the nodes it skipped, the outline and badge of the

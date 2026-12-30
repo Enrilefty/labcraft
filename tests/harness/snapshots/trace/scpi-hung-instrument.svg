@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 419 140" width="419" height="140" font-family="Hack, DejaVu Sans Mono, Menlo, monospace" data-schema="labcraft-diagram/1" data-function="wait_on_hung">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 422 140" width="422" height="140" font-family="Hack, DejaVu Sans Mono, Menlo, monospace" data-schema="labcraft-diagram/1" data-function="wait_on_hung">
 <style>
 svg { --canvas-fill: #F7F7F5; --canvas-grid: #E6E6E2; --node-fill: #FFFFFF; --node-stroke: #777D88; --node-title: #1F2328; --node-active: #15803D; --node-divider: #E1E3E6; --frame-fill-1: #F0F1F3; --frame-fill-2: #E9EBEE; --frame-fill-3: #E2E5E9; --frame-fill-4: #DBDFE4; --frame-stroke: #777D88; --frame-divider: #C9CDD2; --frame-band: #E1E4E8; --frame-band-error: #E7D7D3; --wire-data: #3D4148; --wire-resource: #1A63A4; --wire-error: #AD3A0B; --wire-order: #5C6168; --wire-channel: #0B6B57; --mark-coercion: #752FEC; --mark-invalid: #BD1E1E; --coercion-fill: #F1EAFE; --ink-muted: #5D6168; --ink-faint: #5D6168; --pill-fill: #F0F1F3; --pill-stroke: #777D88; --pill-text: #3D4148; --probe-fill: #FFF7D6; --probe-stroke: #777D88; --badge-fill: #1F2328; --badge-text: #FFFFFF; --tab-fill: #E1E4E8; --band-fill: #E1E4E8; --band-text: #1F2328; --select-stroke: #0E7490; --ink-light: #FFFFFF; --ink-dark: #1F2328; --rgb-4E6A8A-4E6A8A: #4E6A8A; --rgb-5D7A6E-5D7A6E: #5D7A6E; --rgb-E3E7EC-272F39: #E3E7EC; --rgb-E5EAE8-2A3235: #E5EAE8; }
 @media (prefers-color-scheme: dark) { svg { --canvas-fill: #16181C; --canvas-grid: #23262B; --node-fill: #20242A; --node-stroke: #7B8390; --node-title: #ECEFF3; --node-active: #4ADE80; --node-divider: #343A43; --frame-fill-1: #1C1F24; --frame-fill-2: #22262C; --frame-fill-3: #282D34; --frame-fill-4: #2E343C; --frame-stroke: #7B8390; --frame-divider: #434A55; --frame-band: #2B3038; --frame-band-error: #3C2F2C; --wire-data: #C5CBD3; --wire-resource: #5BA8F0; --wire-error: #FF8F5E; --wire-order: #A3ABB6; --wire-channel: #34C9A6; --mark-coercion: #B197FC; --mark-invalid: #FF6E6E; --coercion-fill: #2E2646; --ink-muted: #A3ABB6; --ink-faint: #979EAA; --pill-fill: #2B3038; --pill-stroke: #7B8390; --pill-text: #C5CBD3; --probe-fill: #3A3419; --probe-stroke: #7B8390; --badge-fill: #ECEFF3; --badge-text: #16181C; --tab-fill: #2B3038; --band-fill: #2B3038; --band-text: #ECEFF3; --select-stroke: #22D3EE; --ink-light: #FFFFFF; --ink-dark: #1F2328; --rgb-4E6A8A-4E6A8A: #4E6A8A; --rgb-5D7A6E-5D7A6E: #5D7A6E; --rgb-E3E7EC-272F39: #272F39; --rgb-E5EAE8-2A3235: #2A3235; } }
 text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 </style>
-<rect width="419" height="140" style="fill: var(--canvas-fill)"/>
+<rect width="422" height="140" style="fill: var(--canvas-fill)"/>
 <defs>
 <symbol id="icon-a36132c8edd6ac60" viewBox="0 0 48 32" overflow="hidden">
 <path d="M18.55 16l5.45 5.45l-1.635 1.635a3.854 3.854 0 1 1 -5.45 -5.45l1.635 -1.635z" style="fill: none; stroke: var(--node-title); stroke-width: 2.18; stroke-linecap: round; stroke-linejoin: round"/>
@@ -52,13 +52,14 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <text x="276" y="93" font-size="10" style="fill: var(--ink-muted)">e2</text>
 </g>
 <g data-wire="err" data-from="err.err" data-to="fn.err">
-<path d="M336 96 L400 96" style="fill: none; stroke: var(--wire-error); stroke-width: 4"/>
-<path d="M347.1 97.4 L348.9 96 L347.1 94.6 M355.1 97.4 L356.9 96 L355.1 94.6 M363.1 97.4 L364.9 96 L363.1 94.6 M371.1 97.4 L372.9 96 L371.1 94.6 M379.1 97.4 L380.9 96 L379.1 94.6 M387.1 97.4 L388.9 96 L387.1 94.6" style="fill: none; stroke: var(--canvas-fill); stroke-width: 0.9"/>
+<path d="M336 96 L392 96" style="fill: none; stroke: var(--wire-error); stroke-width: 4"/>
+<path d="M347.1 97.4 L348.9 96 L347.1 94.6 M355.1 97.4 L356.9 96 L355.1 94.6 M363.1 97.4 L364.9 96 L363.1 94.6 M371.1 97.4 L372.9 96 L371.1 94.6 M379.1 97.4 L380.9 96 L379.1 94.6" style="fill: none; stroke: var(--canvas-fill); stroke-width: 0.9"/>
 </g>
 <g>
-<polygon points="397,93 403,96 397,99 399,96" style="fill: var(--wire-error)"/>
-<rect x="365.94" y="90.18" width="30.06" height="11.64" style="fill: var(--canvas-fill)"/>
-<text x="369.94" y="99.65" font-size="10" style="fill: var(--node-title)">err</text>
+<rect x="394" y="90" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
+<polygon points="389,93 395,96 389,99 391,96" style="fill: var(--wire-error)"/>
+<rect x="361.94" y="90.18" width="26.06" height="11.64" style="fill: var(--canvas-fill)"/>
+<text x="365.94" y="99.65" font-size="10" style="fill: var(--node-title)">err</text>
 </g>
 <g data-node="s"><title>visa.open</title>
 <rect x="168" y="72" width="40" height="32" rx="2" style="fill: var(--rgb-E3E7EC-272F39)"/>

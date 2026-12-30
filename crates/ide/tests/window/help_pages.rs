@@ -77,7 +77,7 @@ fn make_output(harness: &mut Harness<'_, State>, node: &str, right: f32, name: &
     harness.key_press_modifiers(Modifiers::COMMAND, Key::Num0);
     steps(harness, 30);
     let dot = on_canvas(harness, "output result, ");
-    double_click(harness, dot.center() - egui::vec2(right, 0.0) * dot.width() / 14.0);
+    double_click(harness, dot.center() - egui::vec2(right, 0.0) * dot.width() / 16.0);
     type_then_enter(harness, said(DRAW, name));
     settle(harness);
 }
@@ -208,8 +208,8 @@ fn the_second_page_draws_load_power_and_the_third_gives_it_its_panel() {
     // Step 4.
     wire(&mut harness, "input voltage", "input a of product");
     wire(&mut harness, "input current", "input b of product");
-    // Step 5: the name of a number is left of its unit, `[W]`.
-    make_output(&mut harness, "product", 68.0, "power");
+    // Step 5: the name of a number is left of its unit, `[W]`: `result` runs from 64 to 28 left of the terminal inside.
+    make_output(&mut harness, "product", 46.0, "power");
     // Step 6.
     let node = on_canvas(&harness, "power, core.mul");
     insert(&mut harness, node.right_bottom() + egui::vec2(60.0, 30.0), said(DRAW, "le"));
@@ -225,7 +225,8 @@ fn the_second_page_draws_load_power_and_the_third_gives_it_its_panel() {
     // Try this.
     let voltage = on_canvas(&harness, "input voltage");
     said(DRAW, "12 V");
-    double_click(&mut harness, voltage.center() + egui::vec2(100.0, 0.0) * voltage.width() / 14.0);
+    // Its default is outside: its box runs from 61 to 27 left of the terminal inside.
+    double_click(&mut harness, voltage.center() - egui::vec2(44.0, 0.0) * voltage.width() / 16.0);
     type_then_enter(&mut harness, said(DRAW, "24 V"));
     settle(&mut harness);
     harness.key_press(Key::F5);

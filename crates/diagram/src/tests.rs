@@ -9,6 +9,7 @@ mod constants;
 mod crossings;
 mod entries;
 mod fields;
+mod function_edge;
 mod leftward;
 mod notches;
 mod open;
@@ -1704,15 +1705,16 @@ fn a_placed_node_keeps_its_place() {
     let (checked, names) = checked(&[("main.lcf", main)]);
     let placed = placed_of(&checked, &names, "main.lcf");
     let (a, y) = (&placed["a"], &placed["y"]);
-    // `a` stands in the first column: after the name `x` (one cell at 10, 6.02), 12 before it and 8 after it, the
-    // narrowest channel, 16, its wire being straight, and the half terminal of 3: 45.02 from the corner of the frame,
-    // up to its grid of 8, 48 (#327), its block, 24 wide, reaching 72. It reaches over `y`, at 66, so it goes up, 24
+    // `a` stands in the first column: after the name `x` (one cell at 10, 6.02), 16 before it and 8 after it, the
+    // narrowest channel, 16, its wire being straight, and the half terminal of 3: 49.02 from the corner of the frame,
+    // up to its grid of 8, 56 (#327), its block, 16 wide, reaching 72. It reaches over `y`, at 66, so it goes up, 24
     // above it: at 72 - 24 - 16 = 32
     // from the corner, higher than the header of 24 and its margin of 16 (40). The frame grows up by 8 so that it holds
     // it: its top is at the margin, 16, its corner 8 lower, at 24 (notation 5).
-    // Across, the margin of 16 is around everything: the terminal of `x` reaches 3 left of the frame, at 19.
-    assert_eq!((y.x, y.y), (1900 + 6600, 2400 + 7200));
-    assert_eq!((a.x, a.y), (1900 + 4800, 2400 + 3200));
+    // Across, the margin of 16 is around everything: the square of `x` reaches 6 left of the frame, 22, up to the grid of 8:
+    // the frame is at 24.
+    assert_eq!((y.x, y.y), (2400 + 6600, 2400 + 7200));
+    assert_eq!((a.x, a.y), (2400 + 5600, 2400 + 3200));
 }
 
 /// #316 (notation 2.1, "A partial `layout` section"): a node that the file places over a node of the chain stays where
@@ -1732,9 +1734,11 @@ fn a_node_of_the_chain_under_a_placed_node_slides_right() {
     let free = placed_with(chain, "");
     let placed = placed_with(chain, layout);
     let (e1, e2, out) = (&placed["e1"], &placed["e2"], &placed["out"]);
-    // `out` where the file puts it, from the corner of the frame: the margin of 16 above it, and across 16 plus the 3
-    // that the terminal of `err` reaches left of the frame, at (19, 16), as nothing rises above the header.
-    assert_eq!((out.x, out.y, out.at), (1900 + 24000, 1600 + 9000, Some((24000, 9000))));
+    // `out` where the file puts it, from the corner of the frame: the margin of 16 above it, as nothing rises above the
+    // header, and across, what the default of `err` takes: its terminal, 8 outside the edge and 3 for its half, 8 to its box,
+    // and the box `none`, 4 cells of 6.02, 4 on each side, a chevron of 6 and 4 before it, 42.08: 61.08, which with the
+    // margin of 16 is 77.08, 80 on the grid of 8.
+    assert_eq!((out.x, out.y, out.at), (8000 + 24000, 1600 + 9000, Some((24000, 9000))));
     // The chain straight: two blocks of `time.wait`, alike, one top.
     assert_eq!(e1.y, e2.y);
     // `e1`, before `out`, stays where the automatic placement puts it.
@@ -1744,7 +1748,7 @@ fn a_node_of_the_chain_under_a_placed_node_slides_right() {
     // across, reaches 3 right of its block, by the half of its terminal: 240 + 16 + 3 = 259 from the corner of the frame.
     // With the narrowest channel, 16, the block of `e2` starts at 259 + 16 + 45.08 = 320.08, which the grid of 8 of the
     // frame puts at 328.
-    assert_eq!(e2.x, 1900 + 32800);
+    assert_eq!(e2.x, 8000 + 32800);
     // Without the slide, `out` covered `e2`: the automatic placement put its pill under the right half of `out`, the
     // blocks one over the other in height (the 16 of `out` from 90, the 40 of `e2` from the same top as `e1`).
     let reach = |node: &crate::Placed| node.x - 4508;
@@ -1780,9 +1784,9 @@ fn a_node_of_the_chain_stops_before_one_that_the_file_places() {
         (placed_of(&checked, &names, "main.lcf"), drawing_of(&main).warnings)
     };
     let (free, _) = placed_with("");
-    // From the corner of the frame, at (19, 16) as in the test before, in units of the file.
-    let (x2, top) = ((free["e2"].x - 1900) / 100, (free["e2"].y - 1600) / 100);
-    assert_eq!(((free["e2"].x - 1900) % 100, (free["e2"].y - 1600) % 100), (0, 0));
+    // From the corner of the frame, at (80, 16) as in the test before, in units of the file.
+    let (x2, top) = ((free["e2"].x - 8000) / 100, (free["e2"].y - 1600) / 100);
+    assert_eq!(((free["e2"].x - 8000) % 100, (free["e2"].y - 1600) % 100), (0, 0));
     let width = free["e2"].width;
     // `out`, a D of 16, over the block of `e2`, 8 into it across and down. `e3` on the axis, where its box `3 ms`
     // (45.08 left of its block, as the `2 ms` of `e2`) leaves `e2` 12 to 13 to slide with the narrowest channel, 16, after
@@ -1795,7 +1799,7 @@ fn a_node_of_the_chain_stops_before_one_that_the_file_places() {
     // `e2` would need 8 + 16 + 3 + 16 + 45.08 = 88.08 to clear `out`, 96 on the grid; the wall leaves it 12 to 13, which
     // the grid of 8 makes 8.
     assert_eq!(e2.x, free["e2"].x + 800);
-    assert_eq!((e2.y, e3.y, e3.x), (placed["e1"].y, placed["e1"].y, 1900 + e3_at * 100));
+    assert_eq!((e2.y, e3.y, e3.x), (placed["e1"].y, placed["e1"].y, 8000 + e3_at * 100));
     assert!(e2.x + e2.width + 300 + 1600 <= e3.x - 4508);
     // `out` still covers its block: one `LC7006`, at the entry of `out`, line 17 (1 `labcraft`, 3 and 4 `use`, 6 the
     // comment, 7 `fn`, 13 its `}`, 15 `layout {`, 16 `node e3`, 17 `node out`).
@@ -1865,15 +1869,15 @@ fn the_chain_goes_straight_through_a_loop() {
 
 /// The columns on the grid of 8 of their frame, counted from its origin (notation 2.2, #327). Worked out by hand: `a`, a D
 /// of 16 × 16 for one value in (notation 3.2) whose terminals reach 3 out of it, stands after the name `x` (one cell at
-/// 10, 6.02), 12 before it and 8 after it, the narrowest channel, 16, its wires being straight, and its half terminal of
-/// 3: at 45.02, which goes to 48. `b` stands 3 + 16 + 3 after the right edge of `a`, at 48 + 16 + 22 = 86, which goes to
-/// 88; `y` at 88 + 38 = 126, so 128. Without the grid they would stand at 45.02, 83.02 and 121.02.
+/// 10, 6.02), 16 before it and 8 after it, the narrowest channel, 16, its wires being straight, and its half terminal of
+/// 3: at 49.02, which goes to 56. `b` stands 3 + 16 + 3 after the right edge of `a`, at 56 + 16 + 22 = 94, which goes to
+/// 96; `y` at 96 + 38 = 134, so 136. Without the grid they would stand at 49.02, 87.02 and 125.02.
 #[test]
 fn the_columns_are_on_the_grid_of_their_frame() {
     let main = "labcraft 1\n\nuse core\n\nfn main(x: f64) -> (y: f64) {\n    a = core.neg(x)\n    b = core.neg(a)\n    y = core.neg(b)\n}\n";
     let drawing = drawing_of(main);
     let across = |key: &str| drawing.in_frame(drawing.placed.iter().position(|placed| placed.key == key).unwrap()).unwrap().0;
-    assert_eq!((across("a"), across("b"), across("y")), (4800, 8800, 12800));
+    assert_eq!((across("a"), across("b"), across("y")), (5600, 9600, 13600));
 }
 
 /// One grid of 8 per frame (notation 2.2, #327): the main chain of a body on the grid of its frame, counted from its
@@ -2823,8 +2827,9 @@ fn the_frame_of_the_function_has_no_fill_and_its_wires_leave_the_centre_of_its_t
     );
     assert!(matches!(drawing.loose.get(1), Some(Shape::Text { .. })), "{:?}", drawing.loose);
     let (left, _, width, _) = drawing.bodies[0].frame;
-    assert_eq!(branches(wire_of(&drawing, "x"))[0].first().map(|point| point.0), Some(left));
-    assert_eq!(branches(wire_of(&drawing, "y"))[0].last().map(|point| point.0), Some(left + width));
+    // The terminal is inside the square of 12 on the edge: 6, its half of 3, less 1 that the two share (notation 5).
+    assert_eq!(branches(wire_of(&drawing, "x"))[0].first().map(|point| point.0), Some(left + 800));
+    assert_eq!(branches(wire_of(&drawing, "y"))[0].last().map(|point| point.0), Some(left + width - 800));
     let ground_of = |name: &str| {
         drawing
             .groups
@@ -2836,14 +2841,14 @@ fn the_frame_of_the_function_has_no_fill_and_its_wires_leave_the_centre_of_its_t
             })
             .unwrap()
     };
-    // `x`: from the half terminal of 6 and an outline of 1, 4 inside, so that it never covers the terminal, to where
-    // its route starts: 12 before the name, one cell at 10 (6.02) and 4 after it, 22.02 from the edge; a line at 10
-    // high, 11.64.
+    // `x`: from the half terminal of 6 and an outline of 1, 4 after its centre, so that it never covers the terminal, 12 from
+    // the edge, to where its route starts: 16 before the name, one cell at 10 (6.02) and 4 after it, 26.02 from the edge; a
+    // line at 10 high, 11.64.
     let ground = ground_of("x");
-    assert_eq!((ground.token, ground.x, ground.width, ground.height), ("canvas.fill", left + 400, 2202 - 400, 1164));
+    assert_eq!((ground.token, ground.x, ground.width, ground.height), ("canvas.fill", left + 1200, 2602 - 1200, 1164));
     // `y` on the right, from where its route ends to the half terminal and its outline.
     let ground = ground_of("y");
-    assert_eq!((ground.token, ground.x + ground.width), ("canvas.fill", left + width - 400));
+    assert_eq!((ground.token, ground.x + ground.width), ("canvas.fill", left + width - 1200));
     // The terminals of the arms of a `match`, one level down: an arm has no box, it is on the fill of the frame of its
     // `match` (notation 5.2).
     let arms = drawn_with(&ViewState::default());
@@ -3024,8 +3029,8 @@ fn mark_in_svg(signature: &str, body: &str, code: &str) -> String {
     format!("<g data-code{}", mark.split_once("</g>").unwrap().0)
 }
 
-/// Notation 5, `docs/cli.md` 7.2: a wire in error runs under the name of each terminal of a frame, its unit and the constant of its
-/// default, as any wire: its mark draws them again over it, and no other name.
+/// Notation 5, `docs/cli.md` 7.2: a wire in error runs under the name of each terminal of a frame and its unit, as any wire: its mark
+/// draws them again over it, and no other name. The default stands outside (notation 2), where no wire runs: not drawn again.
 #[test]
 fn a_wire_in_error_runs_under_the_names_of_its_terminals() {
     let sum = "        s = core.add(x, c)\n";
@@ -3050,7 +3055,7 @@ fn a_wire_in_error_runs_under_the_names_of_its_terminals() {
         }
         assert!(not.iter().all(|name| !texts.contains(name)), "{texts:?}: {mark}");
         assert!(mark.rfind("<path") < mark.find("<text"), "the names over the wires: {mark}");
-        assert_eq!(mark.contains(">2.0"), signature.contains("= 2.0"), "the constant of the default: {mark}");
+        assert!(!mark.contains(">2.0"), "the default is outside: {mark}");
     }
 }
 
@@ -6183,31 +6188,30 @@ layout {{
     }
 }
 
-/// #192, point 3: a node that the file places over the name of the terminal on the left of the frame, at 26 in the
-/// frame, 45 in the drawing (whose frame starts at 19, as the wires of its terminals do): the wire of `x` bends before
-/// the block, not inside it.
+/// #192, point 3: a node that the file places right after the name of the terminal on the left of the frame, `xx`, from 16
+/// to 28.04, at 36 in the frame, 60 in the drawing (whose frame starts at 24): its wire bends before the block, not inside it.
 #[test]
 fn a_wire_bends_before_a_node_placed_over_the_names_of_the_frame() {
     let main = "labcraft 1
 
 use core
 
-fn main(x: f64) -> (y: f64) {
-    a = core.add(x, x)
-    b = core.add(a, x)
+fn main(xx: f64) -> (y: f64) {
+    a = core.add(xx, xx)
+    b = core.add(a, xx)
                     c = core.add(b, a)
     y = c
 }
 
 layout {
-    node a at (26, 60)
+    node a at (36, 60)
 }
 ";
     let drawing = drawing_of(main);
-    let found = branches(wire_of(&drawing, "x"));
-    let into: Vec<_> = found.iter().filter(|branch| branch.last().is_some_and(|&(x, _)| x == 4500)).collect();
+    let found = branches(wire_of(&drawing, "xx"));
+    let into: Vec<_> = found.iter().filter(|branch| branch.last().is_some_and(|&(x, _)| x == 6000)).collect();
     assert!(!into.is_empty(), "{found:?}");
-    assert!(into.iter().all(|branch| branch.iter().all(|&(x, _)| x <= 4500)), "{found:?}");
+    assert!(into.iter().all(|branch| branch.iter().all(|&(x, _)| x <= 6000)), "{found:?}");
 }
 
 /// #781: a constant that the file places along the top, 120 wide, over `a` (80 to 96) and `b` (160 to 176) which a wire
@@ -6245,13 +6249,16 @@ fn a_node_over_two_linked_ones_changes_none_of_their_wires() {
 }
 
 /// #781: a node that the file places over the names of the terminals of the frame, above them: the two wires that rise to
-/// it come back over those names, as far as the edge of the frame, left of its block, 8 apart when the 24 they need fit
-/// before it (notation 2.2). Before, they all ran on its left edge, one over the other. Nearer than 24, or with a constant
-/// that reaches past the edge, the frame grows to the left to hold it (notation 2.4, #887): they are 8 apart too.
+/// it come back over those names, as far as the terminals, 8 from the edge of the frame, left of its block, 8 apart when the
+/// 24 they need fit before it (notation 2.2), so from 32. Before, they all ran on its left edge, one over the other. Nearer
+/// than 32, or with a constant that reaches past the edge, the frame grows to the left to hold it (notation 2.1, #887): they are 8
+/// apart too.
 #[test]
 fn the_wires_into_a_node_over_the_names_of_the_frame_keep_apart() {
     let (sum, choice) = ("core.add(p, q)", "core.select(true, p, q)");
-    for (call, at) in [(sum, "(24, 8)"), (sum, "(28, 0)"), (sum, "(36, 16)"), (sum, "(20, 8)"), (choice, "(24, 8)"), (choice, "(36, 16)")] {
+    for (call, at) in
+        [(sum, "(24, 8)"), (sum, "(28, 0)"), (sum, "(32, 8)"), (sum, "(36, 16)"), (sum, "(20, 8)"), (choice, "(24, 8)"), (choice, "(36, 16)")]
+    {
         let main = format!(
             "labcraft 1\n\nuse core\n\nfn main(p: f64, q: f64, r: f64) -> (y: f64) {{\n    a = {call}\n    \
              b = core.add(a, r)\n    y = b\n}}\n\nlayout {{\n    node a at {at}\n}}\n"
@@ -6942,8 +6949,8 @@ fn the_route_of_w_keeps_to_the_frame_of_the_function(drawing: &crate::Drawing, w
 /// waypoint 200 above its origin makes it grow upward, keeping its origin, as a node placed there does (2.1). Above the
 /// waypoint, the room of a wire name, 24 (`wire.track_room`), then the margin of 16 and the header of 24 (2.1, "The
 /// numbers"): the frame starts 264 above its origin, and is 264 higher. On the right, 8 past the waypoint at 140, then the
-/// names of its terminals: 12 to the name (`place.label_start`), `y`, one cell of 1233/2048 of 10 (notation 2.3), 6.02,
-/// and 8 after it, 174.02, up to the grid of 8, 176: the frame is at least 176 wide. Every point of the route is inside it.
+/// names of its terminals: 16 to the name, past the square, `y`, one cell of 1233/2048 of 10 (notation 2.3), 6.02,
+/// and 8 after it, 178.02, up to the grid of 8, 184: the frame is at least 184 wide. Every point of the route is inside it.
 #[test]
 fn a_via_above_the_frame_of_the_function_grows_it_upward() {
     let without = drawing_of(ROW_681);
@@ -6951,7 +6958,7 @@ fn a_via_above_the_frame_of_the_function_grows_it_upward() {
     let (frame, origin) = (with.bodies[0].frame, with.bodies[0].origin);
     assert_eq!((frame.0, frame.1), (origin.0, origin.1 - 26400), "grown upward from its origin");
     assert_eq!(frame.3, without.bodies[0].frame.3 + 26400);
-    assert_eq!(frame.2, without.bodies[0].frame.2.max(17600));
+    assert_eq!(frame.2, without.bodies[0].frame.2.max(18400));
     the_route_of_w_keeps_to_the_frame_of_the_function(&with, &[(10000, -20000), (14000, -20000)]);
 }
 

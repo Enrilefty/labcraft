@@ -3,7 +3,7 @@
 The person who runs a bench does not look at the drawing: they have a panel, with fields to fill in and results to read. In
 five minutes, you make one for `load_power`, the program of [Draw your first program](2-draw-your-first-program.md).
 
-**1. Fill the panel.** In the drawing, right-click the dot of `voltage`, on the left edge of the frame, then click
+**1. Fill the panel.** In the drawing, right-click the square of `voltage`, on the left edge of the frame, then click
 `Add to the front panel`. Do the same for `current` and `limit`, then for `power` and `ok`, on the right edge. Each time, the
 bar at the bottom of the window says what was added.
 

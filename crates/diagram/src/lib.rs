@@ -29,6 +29,7 @@ mod constant;
 mod crossing;
 mod detour;
 mod elements;
+mod given;
 mod graph;
 mod marks;
 mod names;
@@ -571,7 +572,7 @@ fn shapes(
         let (Some(of), Some(frame)) = (graph.bodies.get(body), placement.frames.get(body)) else { return None };
         hints.extend(frame_hints(graph, body, frame, &shared, placed, within(body)));
         let arm = is_arm(graph, of).then(|| of.pattern.clone());
-        let (shapes, fine, over_wires) = frame_terminals(of, frame);
+        let (shapes, terminals) = frame_terminals(of, frame, arm);
         (!shapes.is_empty()).then(|| Group {
             node: String::new(),
             title: String::new(),
@@ -580,7 +581,7 @@ fn shapes(
             wire: None,
             placed,
             within: within(body),
-            terminals: Some(TerminalsOf { arm, fine, over_wires }),
+            terminals: Some(terminals),
         })
     };
     let mut group_of = HashMap::new();
@@ -845,7 +846,7 @@ fn shapes(
                 wire: None,
                 placed,
                 within: within(node.body),
-                terminals: Some(TerminalsOf { arm: None, fine, over_wires: Vec::new() }),
+                terminals: Some(TerminalsOf { arm: None, fine, over_wires: Vec::new(), defaults: Vec::new() }),
             });
         }
         for found in tabs {
@@ -933,8 +934,9 @@ fn extent_and_margin(placement: &place::Placement, drawing: &mut Drawing) {
     if left == i64::MAX {
         (left, top) = (style::margin(), style::margin());
     }
-    // A node that the file places left of the frame or above it moves the whole drawing.
-    let (dx, dy) = ((style::margin() - left).max(0), (style::margin() - top).max(0));
+    // A node that the file places left of the frame or above it moves the whole drawing; so do the squares and the defaults
+    // outside of the frame (notation 2), by whole steps of the grid, so that the frame stays on it whatever their width.
+    let (dx, dy) = (size::up((style::margin() - left).max(0)), (style::margin() - top).max(0));
     if dx > 0 || dy > 0 {
         shift(drawing, dx, dy);
     }
@@ -1465,12 +1467,14 @@ type Stretch = (usize, usize);
 /// The terminals of the frame of a body on its edges, their names inside (notation 2, 5). They are drawn over the wires
 /// of the body, which leave a terminal from its centre: the terminal covers the end of its wire, and the name with its
 /// unit lies on a ground of the fill of the frame, from the terminal to where the wire was routed from, so that the
-/// wire shows when the name does not (notation 7). Those of a loop are the squares on its edge (5), which come first, with
-/// which of their shapes a small zoom leaves out, then which lie over the wires (`TerminalsOf::over_wires`).
-fn frame_terminals(body: &graph::BodyOf, frame: &place::FrameAt) -> (Vec<Shape>, Stretch, Vec<Stretch>) {
+/// wire shows when the name does not (notation 7). The default of an input of the function stands outside, before its square (2).
+/// Those of a loop and of the function are the squares on its edge (5), which come first, with
+/// what [`TerminalsOf`] says of their shapes; `arm` is the title of the arm whose frame it is.
+fn frame_terminals(body: &graph::BodyOf, frame: &place::FrameAt, arm: Option<String>) -> (Vec<Shape>, TerminalsOf) {
     let mut squares = crossing::Drawn::default();
     let mut shapes = Vec::new();
-    let mut over_wires = Vec::new();
+    let mut over_wires: Vec<Stretch> = Vec::new();
+    let mut defaults: Vec<(String, Stretch)> = Vec::new();
     for (side, terminals, heights) in [(false, &body.left, &frame.left), (true, &body.right, &frame.right)] {
         let x = if side { frame.x + frame.width } else { frame.x };
         for (terminal, &at_height) in terminals.iter().zip(heights) {
@@ -1481,6 +1485,12 @@ fn frame_terminals(body: &graph::BodyOf, frame: &place::FrameAt) -> (Vec<Shape>,
                 squares.join(crossing.drawn((x, y), side));
             } else if !terminal.bare() {
                 shapes.extend(edge_terminal(terminal, x, y));
+            }
+            if let Some((default, out)) = place::default_outside(terminal) {
+                let boxed = shapes.len();
+                shapes.extend(default.shapes(x - out, y));
+                // Its line comes last.
+                defaults.push((terminal.terminal.name.clone(), (boxed, shapes.len() - 1)));
             }
             let label = place::TerminalLabel::of(terminal);
             let at = label.at(side, x);
@@ -1520,9 +1530,12 @@ fn frame_terminals(body: &graph::BodyOf, frame: &place::FrameAt) -> (Vec<Shape>,
         }
     }
     let (mut all, fine) = squares.listed();
-    over_wires.iter_mut().for_each(|(from, to)| (*from, *to) = (*from + all.len(), *to + all.len()));
+    // After the squares.
+    for (from, to) in over_wires.iter_mut().chain(defaults.iter_mut().map(|(_, stretch)| stretch)) {
+        (*from, *to) = (*from + all.len(), *to + all.len());
+    }
     all.extend(shapes);
-    (all, fine, over_wires)
+    (all, TerminalsOf { arm, fine, over_wires, defaults })
 }
 
 /// Where the outer values that an arm in tabs reads and what it yields are: at the terminals inside of the squares of its
@@ -1563,7 +1576,7 @@ fn edge_reach(terminal: &graph::FrameTerminal, right: Option<bool>) -> i64 {
     edge_terminal(terminal, 0, 0).iter().map(extent).map(reach).max().unwrap_or(0)
 }
 
-/// A terminal on the edge of a frame, in the shape of its family; what crosses the edge of a loop is a square ([`Crossing`]).
+/// A terminal on the edge of a frame, in the shape of its family; what crosses the edge of a loop or of the function is a square ([`Crossing`]).
 fn edge_terminal(terminal: &graph::FrameTerminal, x: i64, y: i64) -> Vec<Shape> {
     let family = terminal.terminal.family;
     match terminal.edge {
@@ -1841,6 +1854,11 @@ fn frame_hints(
             let mut hint = hint_at((&terminal.terminal.name, &terminal.terminal), at, half, placed, within);
             if side {
                 say_converted(&mut hint.text, converted.get(&graph::End::Right(index)));
+            }
+            // The part of a square of the function that is outside, where no terminal of a node says it.
+            if body == 0 && terminal.crosses() {
+                let x = if side { hint.x + hint.width } else { hint.x - hint.width };
+                hints.push(Hint { x, ..hint.clone() });
             }
             // The terminals of the function, which `view.select` names; an input and an output of one name (R-2) apart.
             hint.selects = match terminal.edge {

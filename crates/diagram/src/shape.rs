@@ -509,6 +509,10 @@ pub struct TerminalsOf {
     /// constant of a default. The mark of such a wire draws it again. Not in the SVG.
     #[cfg_attr(feature = "serde", serde(default))]
     pub over_wires: Vec<(usize, usize)>,
+    /// The box of the default of each input of the function that has one (notation 2), without its line: the name of the input, then
+    /// from one of its shapes up to another. A run that gives another value draws it muted (6.1). Not in the SVG.
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub defaults: Vec<(String, (usize, usize))>,
 }
 
 impl Group {

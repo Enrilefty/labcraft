@@ -140,7 +140,8 @@ fn a_branch_routed_by_hand_goes_with_its_entry() {
     let paths = paths_of_raw(&harness);
     let to_v = &paths.iter().find(|(form, _)| form == "v.x").unwrap().1;
     let to_screen = screen_of(&harness, "v", "v, core.with_unit");
-    let branch = to_screen(middle(to_v, -1));
+    // The vertical that comes back up to `v`: the last segment is 8 long, all within the reach of its terminal.
+    let branch = to_screen(middle(to_v, -2));
     whole_wire(&mut harness, branch);
     right_click(&mut harness, branch);
     assert!(has_button(&harness, "Arrange this wire"));

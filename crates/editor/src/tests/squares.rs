@@ -40,9 +40,9 @@ fn main(c: bool, k: f64) -> (y: f64) {
 }
 ";
 
-/// The middle of each square of the drawing.
+/// The middle of each square on the edge of a structure; those of the function are their terminal (`function_edge`).
 fn squares(drawn: &Drawing) -> Vec<Pos2> {
-    let mut found: Vec<_> = drawn.ports.iter().filter_map(|port| port.square).collect();
+    let mut found: Vec<_> = drawn.ports.iter().filter(|port| port.placed.is_some()).filter_map(|port| port.square).collect();
     found.sort_unstable();
     found.dedup();
     found.into_iter().map(|area| fields::units(area).center()).collect()

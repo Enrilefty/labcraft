@@ -30,8 +30,8 @@ use crate::style;
 /// Sweeps of barycentres, each one way then the other.
 const SWEEPS: usize = 4;
 
-/// The name of a terminal of a frame, its unit and the box of its constant: the default of an input of the function, what
-/// an arm yields (notation 2.7).
+/// The name of a terminal of a frame, its unit and the box of its constant, what an arm yields (notation 2.7). The default of an
+/// input of the function stands outside ([`default_outside`]).
 pub struct TerminalLabel {
     /// From the edge of its frame to where it starts on the left, or ends on the right.
     pub start: i64,
@@ -52,7 +52,7 @@ pub struct LabelAt {
 impl TerminalLabel {
     pub fn of(found: &FrameTerminal) -> TerminalLabel {
         let terminal = &found.terminal;
-        let constant = terminal.constant.as_deref().map(|constant| (constant, terminal.family));
+        let constant = terminal.constant.as_deref().filter(|_| found.edge != Edge::Input).map(|constant| (constant, terminal.family));
         TerminalLabel::new(name_start(found.within, found.edge, terminal.family), &terminal.name, terminal.unit.as_deref(), constant)
     }
 
@@ -86,16 +86,21 @@ impl TerminalLabel {
 }
 
 /// From the edge of the frame of a body to the name of its terminal `edge`, which carries a `family` (notation 5): past the
-/// square of a loop and its terminal inside, and there the name of its `until` too, so that its names start on one line. In
+/// square of the function or of a loop and its terminal inside, and there the name of an element parameter and of an `until`
+/// too, so that its names start on one line. In
 /// an arm, where nothing stands on the edge, near where the arms start; but for an outer value beside those that the arms
 /// bind, whose terminals are there.
 pub fn name_start(within: Within, edge: Edge, family: Family) -> i64 {
     let near = (style::label_start() - style::grid()).max(0);
     match (within, edge) {
+        // The mark of an element has no bracket.
+        (Within::Function, Edge::Element) => style::crossing() / 2 + style::terminal() + style::padding(),
         // The bracket of an array, one for each dimension, reaches further.
-        (Within::Loop, _) => style::crossing() / 2 + style::terminal() + style::padding() * (1 + i64::from(family.dimensions.min(4))),
+        (Within::Function | Within::Loop, _) => {
+            style::crossing() / 2 + style::terminal() + style::padding() * (1 + i64::from(family.dimensions.min(4)))
+        }
         (Within::Arm { .. }, Edge::Yield) | (Within::Arm { binds: false }, _) => near,
-        (Within::Function | Within::Arm { binds: true }, _) => style::label_start(),
+        (Within::Arm { binds: true }, _) => style::label_start(),
     }
 }
 
@@ -1216,7 +1221,8 @@ fn gap_shapes(branches: &[Vec<(i64, i64)>], family: crate::graph::Family, core: 
     }));
 }
 
-/// The constant given to an input of a structure, outside, left of it, joined to it by a line (notation 2.7, 5.1).
+/// The constant given to an input of a structure, or the default of one of the function, outside, left of it, joined to it by a
+/// line (notation 2, 2.7, 5.1).
 pub struct OutsideConstant {
     boxed: ConstantBox,
     family: Family,
@@ -1249,6 +1255,15 @@ impl OutsideConstant {
         shapes.push(self.boxed.lead((start + self.boxed.width, y), (x - constant::lead_end(self.family), y)));
         shapes
     }
+}
+
+/// The default of an input of the function, outside of its frame (notation 2), and how far outside the edge the terminal is that it
+/// is joined to. None for another terminal, and for a required input.
+pub fn default_outside(found: &FrameTerminal) -> Option<(OutsideConstant, i64)> {
+    if found.edge != Edge::Input {
+        return None;
+    }
+    Some((OutsideConstant::of(&found.terminal)?, Crossing::of(found)?.outside_at()))
 }
 
 /// The height of a terminal of a node, from the top of its block.
@@ -1693,11 +1708,11 @@ fn waypoints<'a>(vias: &'a [Option<Vec<(i64, i64)>>], opens: &'a [crate::graph::
 
 /// How far the frame of a body grows left of its origin to hold what stands there (spec 11): a node with its pills, the
 /// free end of an open wire, a waypoint. It grows only for one past its left edge, a terminal on that edge not counting,
-/// or for a node that the file places nearer than `place.stack` (24) to the edge of the frame of the function (notation
-/// 2.4); then as far as the right edge goes on its side: the names of its terminals, then the channel of their wires
+/// or, in the function, for a node that the file places nearer than `place.stack` (24) to the terminals inside that edge, or to
+/// the edge when it has none (notation 2.1): nearer, a wire has no way between the two; then as far as the right edge goes on its side: the names of its terminals, then the channel of their wires
 /// before a node, 8 before a waypoint.
 fn grown_left(routing: &Routing, opens: &[crate::graph::OpenWire], of_function: bool) -> i64 {
-    let near = if of_function { style::stack() } else { 0 };
+    let near = if of_function { routing.inset + style::stack() } else { 0 };
     let reach = |node: &crate::routing::Standing| node.x - node.left;
     let half = style::terminal() / 2;
     let past = routing.nodes.iter().any(|node| reach(node) < -half || (node.fixed && node.x < near));

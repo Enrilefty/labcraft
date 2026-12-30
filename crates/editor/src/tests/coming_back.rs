@@ -88,7 +88,7 @@ fn a_vertical_that_the_wire_comes_back_along_moves_whole() {
         let routes = dragged(&drawing, 0, segment, 4_000);
         let [(name, path, via)] = routes.as_slice() else { panic!("{routes:?}") };
         assert_eq!(name, "x -> o");
-        assert_eq!(units(&drawing, path)[1..], [(280, 96), (280, 24), (280, 56), (480, 56)], "segment {segment}");
+        assert_eq!(units(&drawing, path)[1..], [(280, 96), (280, 24), (280, 56), (472, 56)], "segment {segment}");
         assert_eq!(via, &[(280, 24)], "segment {segment}");
     }
 }

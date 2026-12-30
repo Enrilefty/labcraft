@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -40 581.5 296" width="581.5" height="296" font-family="Hack, DejaVu Sans Mono, Menlo, monospace" data-schema="labcraft-diagram/1" data-function="copies">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -40 590 296" width="590" height="296" font-family="Hack, DejaVu Sans Mono, Menlo, monospace" data-schema="labcraft-diagram/1" data-function="copies">
 <style>
 svg { --canvas-fill: #F7F7F5; --canvas-grid: #E6E6E2; --node-fill: #FFFFFF; --node-stroke: #777D88; --node-title: #1F2328; --node-active: #15803D; --node-divider: #E1E3E6; --frame-fill-1: #F0F1F3; --frame-fill-2: #E9EBEE; --frame-fill-3: #E2E5E9; --frame-fill-4: #DBDFE4; --frame-stroke: #777D88; --frame-divider: #C9CDD2; --frame-band: #E1E4E8; --frame-band-error: #E7D7D3; --wire-data: #3D4148; --wire-resource: #1A63A4; --wire-error: #AD3A0B; --wire-order: #5C6168; --wire-channel: #0B6B57; --mark-coercion: #752FEC; --mark-invalid: #BD1E1E; --coercion-fill: #F1EAFE; --ink-muted: #5D6168; --ink-faint: #5D6168; --pill-fill: #F0F1F3; --pill-stroke: #777D88; --pill-text: #3D4148; --probe-fill: #FFF7D6; --probe-stroke: #777D88; --badge-fill: #1F2328; --badge-text: #FFFFFF; --tab-fill: #E1E4E8; --band-fill: #E1E4E8; --band-text: #1F2328; --select-stroke: #0E7490; --ink-light: #FFFFFF; --ink-dark: #1F2328; --rgb-475569-475569: #475569; }
 @media (prefers-color-scheme: dark) { svg { --canvas-fill: #16181C; --canvas-grid: #23262B; --node-fill: #20242A; --node-stroke: #7B8390; --node-title: #ECEFF3; --node-active: #4ADE80; --node-divider: #343A43; --frame-fill-1: #1C1F24; --frame-fill-2: #22262C; --frame-fill-3: #282D34; --frame-fill-4: #2E343C; --frame-stroke: #7B8390; --frame-divider: #434A55; --frame-band: #2B3038; --frame-band-error: #3C2F2C; --wire-data: #C5CBD3; --wire-resource: #5BA8F0; --wire-error: #FF8F5E; --wire-order: #A3ABB6; --wire-channel: #34C9A6; --mark-coercion: #B197FC; --mark-invalid: #FF6E6E; --coercion-fill: #2E2646; --ink-muted: #A3ABB6; --ink-faint: #979EAA; --pill-fill: #2B3038; --pill-stroke: #7B8390; --pill-text: #C5CBD3; --probe-fill: #3A3419; --probe-stroke: #7B8390; --badge-fill: #ECEFF3; --badge-text: #16181C; --tab-fill: #2B3038; --band-fill: #2B3038; --band-text: #ECEFF3; --select-stroke: #22D3EE; --ink-light: #FFFFFF; --ink-dark: #1F2328; --rgb-475569-475569: #475569; } }
 text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 </style>
-<rect y="-40" width="581.5" height="296" style="fill: var(--canvas-fill)"/>
+<rect y="-40" width="590" height="296" style="fill: var(--canvas-fill)"/>
 <defs>
 <symbol id="icon-d8dabbfefdae96cf" viewBox="0 0 32 32" overflow="hidden">
 <path d="M12.4 4.3h-2v10h2" style="fill: none; stroke: var(--ink-light); stroke-width: 1.56; stroke-linecap: round; stroke-linejoin: round"/>
@@ -27,7 +27,7 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <path d="M25.694 16.089l-2.956 11.822" style="fill: none; stroke: var(--ink-light); stroke-width: 1.56; stroke-linecap: round; stroke-linejoin: round"/>
 </symbol>
 </defs>
-<rect x="16" y="16" width="544" height="224" rx="2" style="fill: none; stroke: var(--frame-stroke); stroke-width: 1"/>
+<rect x="16" y="16" width="552" height="224" rx="2" style="fill: none; stroke: var(--frame-stroke); stroke-width: 1"/>
 <text x="28" y="31.65" font-size="10" style="fill: var(--node-title)">fn copies</text>
 <g data-wire="big" data-from="big.array" data-to="a.xs">
 <path d="M160 168 L165.5 168 Q171 168 171 162.5 L171 126 Q171 120 177 120 L208 120" style="fill: none; stroke: var(--wire-data); stroke-width: 4"/>
@@ -50,17 +50,19 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <path d="M504 144 L560 144" style="fill: none; stroke: var(--wire-data); stroke-width: 1.5"/>
 </g>
 <g>
+<rect x="562" y="114" width="12" height="12" rx="2.4" style="fill: var(--wire-data)"/>
+<rect x="562" y="186" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
+<rect x="562" y="138" width="12" height="12" rx="2.4" style="fill: var(--wire-data)"/>
 <circle cx="560" cy="120" r="3" style="fill: var(--wire-data)"/>
 <polyline points="556.5,117 554.5,117 554.5,123 556.5,123" style="fill: none; stroke: var(--wire-data); stroke-width: 1.2"/>
-<polyline points="563.5,117 565.5,117 565.5,123 563.5,123" style="fill: none; stroke: var(--wire-data); stroke-width: 1.2"/>
+<polygon points="557,189 563,192 557,195 559,192" style="fill: var(--wire-error)"/>
+<circle cx="560" cy="144" r="3" style="fill: var(--wire-data)"/>
 <rect x="537.98" y="114.18" width="15.52" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="541.98" y="123.65" font-size="10" style="fill: var(--node-title)">a</text>
-<polygon points="557,189 563,192 557,195 559,192" style="fill: var(--wire-error)"/>
-<rect x="525.94" y="186.18" width="30.06" height="11.64" style="fill: var(--canvas-fill)"/>
-<text x="529.94" y="195.65" font-size="10" style="fill: var(--node-title)">err</text>
-<circle cx="560" cy="144" r="3" style="fill: var(--wire-data)"/>
-<rect x="537.98" y="138.18" width="18.02" height="11.64" style="fill: var(--canvas-fill)"/>
-<text x="541.98" y="147.65" font-size="10" style="fill: var(--node-title)">k</text>
+<rect x="529.94" y="186.18" width="26.06" height="11.64" style="fill: var(--canvas-fill)"/>
+<text x="533.94" y="195.65" font-size="10" style="fill: var(--node-title)">err</text>
+<rect x="541.98" y="138.18" width="14.02" height="11.64" style="fill: var(--canvas-fill)"/>
+<text x="545.98" y="147.65" font-size="10" style="fill: var(--node-title)">k</text>
 </g>
 <g data-node="big"><title>array.repeat</title>
 <rect x="120" y="160" width="40" height="40" rx="2" style="fill: var(--rgb-475569-475569); stroke: var(--rgb-475569-475569); stroke-width: 1"/>
@@ -197,7 +199,7 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <text x="465.94" y="71.65" font-size="10" style="fill: var(--ink-muted)">× 3</text>
 </g>
 <g>
-<rect x="16" y="-24" width="549.5" height="20" rx="3" style="fill: var(--probe-fill); stroke: var(--probe-stroke); stroke-width: 1"/>
+<rect x="16" y="-24" width="558" height="20" rx="3" style="fill: var(--probe-fill); stroke: var(--probe-stroke); stroke-width: 1"/>
 <text x="20" y="-10.35" font-size="10" style="fill: var(--node-title)">The run stopped on a fault</text>
 </g>
 <g data-value="big"><title>[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, … 1000 elements in all]&#10;(cut by the trace)</title>

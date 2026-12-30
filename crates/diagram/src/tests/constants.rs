@@ -472,8 +472,8 @@ fn a_size_in_layout_enlarges_a_text_or_an_array() {
     assert_eq!(plain.constant.map(|(x, y, _, height)| (x, y, height)), Some((plain.x, plain.y + 200, 1200)));
 }
 
-/// The default of an input of the function has the shape of its type, after its name, and its port says where and as the
-/// file writes it, which a field in place opens with.
+/// The default of an input of the function has the shape of its type, outside, left of its square (notation 2), and its port says
+/// where and as the file writes it, which a field in place opens with.
 #[test]
 fn the_default_of_an_input_has_its_shape() {
     let main =
@@ -482,9 +482,10 @@ fn the_default_of_an_input_has_its_shape() {
     let port = |caption: &str| drawing.ports.iter().find(|port| port.frame && port.caption == caption && !port.input).unwrap();
     let literals = ["armed", "query"].map(|caption| port(caption).literal.as_str());
     assert_eq!(literals, ["true", "\"MEAS:VOLT:DC?\""]);
-    // `armed` is 5 cells, 30.10: 12 from the edge of the frame, the name, then 8.
+    // The port is 8 inside the edge and the terminal that the box is joined to 8 outside; from its centre, its half of 3, then 8
+    // to the box, 24 wide.
     let armed = port("armed");
-    assert_eq!(armed.constant, Some((armed.x + 1200 + 3010 + 800, armed.y - 600, 2400, 1200)));
+    assert_eq!(armed.constant, Some((armed.x - 1600 - 300 - 800 - 2400, armed.y - 600, 2400, 1200)));
 }
 
 /// A box taller than the node of 16 (`node.constant_height` at 32, which its range allows) stays inside its node, its

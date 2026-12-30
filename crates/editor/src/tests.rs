@@ -21,6 +21,7 @@ mod constants;
 mod corners;
 mod edge_scroll;
 mod events;
+mod function_edge;
 mod gestures;
 mod hints;
 mod in_its_box;

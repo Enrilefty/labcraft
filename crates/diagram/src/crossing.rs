@@ -1,6 +1,7 @@
-//! What stands on the edge of a structure where a value crosses it (notation 5): a square across the edge, with a terminal
+//! What stands on the edge of a frame where a value crosses it (notation 5): a square across the edge, with a terminal
 //! outside and a terminal inside. A full square passes the value on as it is; a hollow one says by its sign what the
-//! structure does with it: a carry, the array that a `for` goes through, its range, a `collect`, a `last`.
+//! structure does with it: a carry, the array that a `for` goes through, its range, a `collect`, a `last`. That of an input
+//! or an output of the function (notation 2) is full, with a terminal outside for a default alone.
 
 use crate::graph::{Edge, Family, FrameTerminal, Terminal};
 use crate::shape::{Paint, Shape, Token};
@@ -36,8 +37,11 @@ pub struct Crossing<'t> {
     /// What it carries outside the structure, and inside.
     outside: Family,
     inside: Family,
-    /// For a range, the text of its bounds, and how many of them a wire gives.
-    bounds: Option<(&'t str, usize)>,
+    /// For a range, the text of its bounds.
+    bounds: Option<&'t str>,
+    /// How many terminals it has outside: one, but for a range, one for each bound that a wire gives, and for the function, whose
+    /// input has one when its default stands there and whose output has none.
+    outer: usize,
     /// Whether the line binds its output to `_`: its terminal outside is hollow, as that of a node (notation 3.1).
     ignored: bool,
     /// Whether nothing inside reads it, in which case its terminal inside is hollow (notation 5).
@@ -71,7 +75,7 @@ impl Drawn {
 pub const CLAUSE_SIGN: [[(i64, i64); 3]; 2] = [[(-260, -260), (0, 0), (-260, 260)], [(60, -260), (320, 0), (60, 260)]];
 
 impl<'t> Crossing<'t> {
-    /// That of a terminal of the frame of a loop; none when no value crosses there.
+    /// That of a terminal of the frame of a loop or of the function; none when no value crosses there.
     pub fn of(found: &'t FrameTerminal) -> Option<Crossing<'t>> {
         let family = found.terminal.family;
         // A `for` takes an array apart, a `collect` makes one: one dimension more outside.
@@ -80,7 +84,13 @@ impl<'t> Crossing<'t> {
             edge: found.edge,
             outside: if matches!(found.edge, Edge::In | Edge::Collect) { gathered } else { family },
             inside: family,
-            bounds: (found.edge == Edge::Range).then(|| (found.start.as_deref().unwrap_or(".."), found.wired)),
+            bounds: (found.edge == Edge::Range).then(|| found.start.as_deref().unwrap_or("..")),
+            outer: match found.edge {
+                Edge::Range => found.wired.min(2),
+                Edge::Input => usize::from(found.terminal.constant.is_some()),
+                Edge::Output => 0,
+                _ => 1,
+            },
             ignored: found.terminal.ignored,
             unread: found.terminal.seldom().unread,
         })
@@ -93,6 +103,7 @@ impl<'t> Crossing<'t> {
             outside: terminal.family,
             inside: terminal.family,
             bounds: None,
+            outer: 1,
             ignored: terminal.ignored,
             unread: terminal.seldom().unread,
         }
@@ -100,15 +111,14 @@ impl<'t> Crossing<'t> {
 
     /// The text of a range and the width of its box, which grows outside with it, so that the name inside keeps its place.
     fn range(&self) -> Option<(Text, i64)> {
-        let (text, _) = self.bounds?;
-        let text = Text::new(text, size::any_text(), size::small());
+        let text = Text::new(self.bounds?, size::any_text(), size::small());
         let width = (text.width + 2 * 300).max(style::crossing());
         Some((text, width))
     }
 
-    /// How far outside the edge the centre of its terminal outside is; on the edge for a range written whole, which has none.
+    /// How far outside the edge the centre of its terminal outside is; on the edge for a square that has none.
     pub fn outside_at(&self) -> i64 {
-        if self.bounds.is_some_and(|(_, wired)| wired == 0) {
+        if self.outer == 0 {
             return 0;
         }
         let grown = self.range().map_or(0, |(_, width)| width - style::crossing());
@@ -118,7 +128,7 @@ impl<'t> Crossing<'t> {
     /// How far it reaches outside the edge, its terminal there included.
     pub fn reach_outside(&self) -> i64 {
         let square = -extent(&self.square((0, 0))).0;
-        if self.bounds.is_some_and(|(_, wired)| wired == 0) { square } else { square.max(self.outside_at() + reach(self.outside)) }
+        if self.outer == 0 { square } else { square.max(self.outside_at() + reach(self.outside)) }
     }
 
     /// How far it reaches inside.
@@ -130,7 +140,7 @@ impl<'t> Crossing<'t> {
     pub fn area(&self, (x, y): (i64, i64)) -> (i64, i64, i64, i64) {
         let half = style::crossing() / 2;
         // Two wired bounds: a place more below, where the end enters; the text between the two terminals.
-        let more = if self.bounds.is_some_and(|(_, wired)| wired > 1) { style::compact_pitch() } else { 0 };
+        let more = if self.outer > 1 { style::compact_pitch() } else { 0 };
         let width = self.range().map_or(2 * half, |(_, width)| width);
         (x + half - width, y - half, width, 2 * half + more)
     }
@@ -139,7 +149,8 @@ impl<'t> Crossing<'t> {
     fn square(&self, at: (i64, i64)) -> Shape {
         let (x, y, width, height) = self.area(at);
         let token = size::wire_token(self.inside);
-        let paint = if self.edge == Edge::Notch { Paint::fill(token) } else { Paint::both("node.fill", token, 150) };
+        let paint =
+            if matches!(self.edge, Edge::Notch | Edge::Input | Edge::Output) { Paint::fill(token) } else { Paint::both("node.fill", token, 150) };
         Shape::Rect { x, y, width, height, radius: RADIUS, paint }
     }
 
@@ -149,8 +160,7 @@ impl<'t> Crossing<'t> {
         let square = vec![self.square((x, y))];
         let way = if right { 1 } else { -1 };
         let mut fine = Vec::new();
-        // One terminal outside for each bound that a wire gives, none for a range written whole.
-        for rank in 0..self.bounds.map_or(1, |(_, wired)| wired.min(2)) {
+        for rank in 0..self.outer {
             let below = i64::try_from(rank).unwrap_or(0) * style::compact_pitch();
             fine.extend(size::terminal_to(self.outside, (x + way * self.outside_at(), y + below), way, self.ignored));
         }

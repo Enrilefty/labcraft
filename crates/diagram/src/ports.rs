@@ -9,7 +9,7 @@ use labcraft_types::{Fit, FitKey, Ty, TyId, TypeTable, Unit};
 
 use crate::crossing::{self, Crossing};
 use crate::graph::{self, Edge, Graph, Kind, StructureKind};
-use crate::place::{Placement, TerminalLabel, crossing_in};
+use crate::place::{Placement, TerminalLabel, crossing_in, default_outside};
 use crate::reframing::{Names, Source, inputs, waits};
 use crate::shape::{Area, Drawing, FieldOf, FieldPill, Holds, PillOf, Port};
 use crate::size;
@@ -493,8 +493,10 @@ pub(crate) fn build(context: &Context<'_, '_>, drawing: &mut Drawing) {
                     (false, ..) => Holds::Nothing,
                 };
                 let label = TerminalLabel::of(terminal);
-                let constant =
-                    label.constant.as_ref().map(|boxed| (label.at(right, edge).constant, boxed.top(frame.y + height), boxed.width, boxed.height));
+                let inside = label.constant.as_ref();
+                let constant = inside
+                    .map(|boxed| (label.at(right, edge).constant, boxed.top(frame.y + height), boxed.width, boxed.height))
+                    .or_else(|| default_outside(terminal).map(|(default, out)| default.area(edge - out, frame.y + height)));
                 let port = Port {
                     x,
                     y,
@@ -507,7 +509,7 @@ pub(crate) fn build(context: &Context<'_, '_>, drawing: &mut Drawing) {
                     frame: true,
                     leads: groups.get(&(body, end)).copied().filter(|_| terminal.edge == Edge::Notch),
                     facing: crossing.as_ref().and_then(|_| outside.get(&(body, right, index)).copied()),
-                    // Of a loop, on the edge of its frame; an arm in tabs shares that of its structure.
+                    // Of a loop or of the function, on the edge of its frame; an arm in tabs shares that of its structure.
                     square: match (&crossing, shared) {
                         (Some(crossing), _) => Some(crossing.area((edge, frame.y + height))),
                         (None, Some((x, y))) => {

@@ -60,7 +60,9 @@ impl Sliding {
             .filter_map(|(_, other)| frame_height(drawing, other))
             .collect();
         let start = frame_height(drawing, found)?;
-        Some(Sliding { port, terminal, state, x: found.x as f32 / 100.0, origin: origin as f32 / 100.0, from, start, others, y: start })
+        // On the edge, the middle of its square; an element parameter has none and is on the edge itself.
+        let x = found.square.map_or(found.x as f32 / 100.0, |area| crate::fields::units(area).center().x);
+        Some(Sliding { port, terminal, state, x, origin: origin as f32 / 100.0, from, start, others, y: start })
     }
 
     /// The same move over a new drawing, its terminal found again by its name: where it started and where it goes stay,

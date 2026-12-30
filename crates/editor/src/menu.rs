@@ -1079,7 +1079,8 @@ impl Canvas {
         // While nodes glide, their terminals and their constants are drawn away from their place. A plain rectangle
         // draws neither.
         if frame.offsets.is_none() && !self.on_a_plain_rectangle(frame, at) {
-            // The box of a constant, or of a hole; just around it, the terminal goes first.
+            // The box of a constant, or of a hole; just around it, the terminal goes first. That of the default of an input of
+            // the function is its terminal.
             let boxed = fields::box_under(drawing, at, &visible);
             let inside = boxed.filter(|(_, capsule)| capsule.contains(at));
             if inside.is_none()
@@ -1088,8 +1089,9 @@ impl Canvas {
                 return Target::Square(square);
             }
             let near = || crate::terminal_pressed(drawing, &self.index, at, zoom, &visible);
+            let default = || signature::terminal_by_label(drawing, at);
             let around = boxed.filter(|_| Detail::Name.shown_at(zoom) || !crate::in_a_node(drawing, &self.index, at, &visible));
-            if let Some(port) = inside.map(|(port, _)| port).or_else(near).or(around.map(|(port, _)| port)) {
+            if let Some(port) = inside.map(|(port, _)| port).or_else(near).or_else(default).or(around.map(|(port, _)| port)) {
                 let found = drawing.ports.get(port);
                 if found.and_then(signature::frame_terminal).is_some() {
                     return Target::Terminal(port);
@@ -1164,7 +1166,10 @@ impl Canvas {
                 if signature::default_is_cut(&default) {
                     input.intents.push(Intent::Say(signature::CUT_DEFAULT.to_owned()));
                 } else if let Some(terminal) = drawing.ports.get(port).and_then(signature::frame_terminal) {
-                    self.edit_default(drawing, port, FieldKind::TerminalDefault { terminal }, default, signature::field_by(drawing, port));
+                    // Over the box of the default, a hole too; without one, by the terminal.
+                    let boxed = drawing.ports.get(port).and_then(|port| port.constant).map(|area| fields::units(area).left_top());
+                    let at = boxed.unwrap_or_else(|| signature::field_by(drawing, port));
+                    self.edit_default(drawing, port, FieldKind::TerminalDefault { terminal }, default, at);
                 }
             }
             // The field of a new terminal, on its edge, where the menu was opened.

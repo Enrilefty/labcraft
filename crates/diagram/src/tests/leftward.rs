@@ -83,11 +83,11 @@ fn pills(drawing: &Drawing, name: &str) -> Vec<(i64, i64, i64, i64)> {
     drawing.ports.iter().filter(of).filter_map(|port| port.constant).collect()
 }
 
-/// That the terminals of body `body` on the left stand on its left edge, `count` of them.
+/// That the terminals of body `body` on the left stand in the squares of its left edge, 8 inside, `count` of them.
 fn its_left_terminals_are_on_its_edge(drawing: &Drawing, body: usize, count: usize) {
     let of_function = |port: &&crate::Port| port.frame && port.placed.is_none() && port.body == body && !port.input;
     let found: Vec<i64> = drawing.ports.iter().filter(of_function).map(|port| port.x).collect();
-    assert_eq!(found, vec![drawing.bodies[body].frame.0; count]);
+    assert_eq!(found, vec![drawing.bodies[body].frame.0 + 800; count]);
 }
 
 /// The file of the issue: the frame holds the node and its two constants, and what its `frame size` says it is from its
@@ -105,8 +105,8 @@ fn the_frame_of_the_function_holds_a_node_left_of_its_origin() {
     assert_eq!(grown(body) % 800, 0);
 }
 
-/// `voltage` takes 12 + 42.14 + 8, 62.14; the wires of the two inputs go down by a vertical each, a channel of 24; the
-/// terminals of the node, 3; the node is 72 left of the origin: 161.14, up to 168. The right edge stays.
+/// `voltage` takes 16 + 42.14 + 8, 66.14; the wires of the two inputs go down by a vertical each, a channel of 24; the
+/// terminals of the node, 3; the node is 72 left of the origin: 165.14, up to 168. The right edge stays.
 #[test]
 fn it_leaves_room_for_the_names_of_the_terminals_and_their_wires() {
     let (without, after) = (drawing_of(INPUTS), drawing_with_layout(INPUTS, "node a at (-72, 120)"));
@@ -123,11 +123,12 @@ fn it_leaves_room_for_the_names_of_the_terminals_and_their_wires() {
     }
 }
 
-/// Within 24 of the edge (notation 2.4): at 16, it grows by 62.14 + 24 + 3 - 16, 73.14, up to 80; at 24, it does not.
+/// Within 24 of the terminals inside the edge, 8 from it (notation 2.4): at 24, it grows by 66.14 + 24 + 3 - 24, 69.14, up to 72;
+/// at 32, it does not.
 #[test]
-fn it_grows_for_a_node_nearer_than_24_to_its_edge() {
-    assert_eq!(grown(&drawing_with_layout(INPUTS, "node a at (16, 120)").bodies[0]), 8000);
-    assert_eq!(grown(&drawing_with_layout(INPUTS, "node a at (24, 120)").bodies[0]), 0);
+fn it_grows_for_a_node_nearer_than_24_to_its_terminals() {
+    assert_eq!(grown(&drawing_with_layout(INPUTS, "node a at (24, 120)").bodies[0]), 7200);
+    assert_eq!(grown(&drawing_with_layout(INPUTS, "node a at (32, 120)").bodies[0]), 0);
 }
 
 /// In a loop: `gain`, 16 past its square + 24.08 + 8, 48.08; `s` and `gain`, a place of 24 apart, reach inputs 16 apart, so one of
@@ -328,19 +329,19 @@ fn main(n: i64) -> (o: f64) {
 }
 
 /// A waypoint 80 left of the origin is held as one on the right is (notation 2.2): 8 past it, then the names, `voltage`,
-/// 62.14: 150.14, up to 152. So are the bend and the free end of an open wire: the end, 3 for half its terminal, 16 for a
-/// channel and the names, 161.14, up to 168.
+/// 16 + 42.14 + 8 = 66.14: 154.14, up to 160. So are the bend and the free end of an open wire: the end, 3 for half its
+/// terminal, 16 for a channel and the names, 165.14, up to 168.
 #[test]
 fn the_frame_holds_a_waypoint_and_an_open_wire_left_of_its_origin() {
-    assert_eq!(grown(&drawing_with_layout(INPUTS, "wire a -> o via (-80, 40)").bodies[0]), 15200);
-    for (entry, by) in [("wire a -> ? via (-80, 40) at (200, 40)", 15200), ("wire a -> ? at (-80, 40)", 16800)] {
+    assert_eq!(grown(&drawing_with_layout(INPUTS, "wire a -> o via (-80, 40)").bodies[0]), 16000);
+    for (entry, by) in [("wire a -> ? via (-80, 40) at (200, 40)", 16000), ("wire a -> ? at (-80, 40)", 16800)] {
         let text = format!("{INPUTS}\nlayout {{\n    {entry}\n}}\n");
         let drawing = drawing_that_says(&[("main.lcf", &text)], &["LC5025"]);
         assert_eq!(grown(&drawing.bodies[0]), by, "{entry}");
     }
 }
 
-/// An open wire from an input starts at its terminal, on the left edge where the frame grew to.
+/// An open wire from an input starts at its terminal, 8 inside the left edge, where the frame grew to.
 #[test]
 fn an_open_wire_starts_at_the_terminal_on_the_edge_that_grew() {
     let text = format!("{INPUTS}\nlayout {{\n    node a at (-72, 120)\n    wire gain -> ? at (200, 160)\n}}\n");
@@ -348,7 +349,7 @@ fn an_open_wire_starts_at_the_terminal_on_the_edge_that_grew() {
     let open = open_of(&drawing);
     assert_eq!(open.len(), 1);
     let points = super::branches(open[0])[0];
-    assert_eq!(points[0].0, drawing.bodies[0].frame.0);
+    assert_eq!(points[0].0, drawing.bodies[0].frame.0 + 800);
     assert!(points[1].0 >= points[0].0, "{points:?}");
 }
 

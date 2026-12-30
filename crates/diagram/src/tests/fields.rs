@@ -212,11 +212,11 @@ fn the_pill_of_a_conversion_goes_from_the_start_of_the_wire_to_what_reads_it() {
     for (signature, body, expected) in rows {
         assert_eq!(pills(signature, body), expected, "{body}");
     }
-    // Whole in the tooltip of each terminal, and in `data-conversion` (cli.md 7.2).
+    // Whole in the tooltip of each terminal, that of `n` on the two halves of its square, and in `data-conversion` (cli.md 7.2).
     let files = files_of("(x: f64[mV]) -> (n: f64[V], y: f64[V], z: f64[V])", "    n = x\n    y = core.abs(n)\n    z = core.neg(n)\n");
     let drawing = drawing_with(&files.each_ref().map(|(shown, text)| (*shown, text.as_str())));
     let whole = "f64[mV]\u{2192}f64[V]";
-    assert_eq!(drawing.hints.iter().filter(|hint| hint.text.ends_with(&format!("converted: {whole}"))).count(), 3);
+    assert_eq!(drawing.hints.iter().filter(|hint| hint.text.ends_with(&format!("converted: {whole}"))).count(), 4);
     assert_eq!(super::wire_into(&drawing, "z.x").map(|wire| wire.conversions.clone()), Some(vec![whole.to_owned(); 3]));
 }
 
