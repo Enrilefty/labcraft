@@ -75,8 +75,11 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <rect x="1218" y="290" width="12" height="12" rx="2.4" style="fill: var(--wire-data)"/>
 <rect x="1218" y="314" width="12" height="12" rx="2.4" style="fill: var(--wire-data)"/>
 <rect x="1218" y="410" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
+<rect x="69" y="221" width="6" height="6" style="fill: var(--wire-resource)"/>
 <rect x="85" y="221" width="6" height="6" style="fill: var(--wire-resource)"/>
+<circle cx="72" cy="272" r="3" style="fill: var(--wire-data)"/>
 <circle cx="88" cy="272" r="3" style="fill: var(--wire-data)"/>
+<circle cx="72" cy="296" r="3" style="fill: var(--wire-data)"/>
 <circle cx="88" cy="296" r="3" style="fill: var(--wire-data)"/>
 <polygon points="69,413 75,416 69,419 71,416" style="fill: var(--wire-error)"/>
 <polygon points="85,413 91,416 85,419 87,416" style="fill: var(--wire-error)"/>
@@ -84,6 +87,9 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <circle cx="1216" cy="296" r="3" style="fill: var(--wire-data)"/>
 <circle cx="1216" cy="320" r="3" style="fill: var(--wire-data)"/>
 <polygon points="1213,413 1219,416 1213,419 1215,416" style="fill: var(--wire-error)"/>
+<rect x="42.98" y="218" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="227.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,224 69,224" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="218.18" width="44.12" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="227.65" font-size="10" style="fill: var(--node-title)">source</text>
 <rect x="76.4" y="244.4" width="7.2" height="7.2" rx="2" style="fill: var(--node-fill); stroke: var(--wire-data); stroke-width: 1.2"/>
@@ -91,9 +97,15 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <rect x="84.6" y="242.18" width="77.8" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="251.65" font-size="10" style="fill: var(--node-title)">voltage</text>
 <text x="142.14" y="251.28" font-size="9" style="fill: var(--ink-muted)">[V]</text>
+<rect x="42.98" y="266" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="275.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,272 69,272" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="266.18" width="58.36" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="275.65" font-size="10" style="fill: var(--node-title)">limit</text>
 <text x="130.1" y="275.28" font-size="9" style="fill: var(--ink-muted)">[A]</text>
+<rect x="42.98" y="290" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="299.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,296 69,296" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="290.18" width="44.12" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="299.65" font-size="10" style="fill: var(--node-title)">period</text>
 <rect x="76.4" y="316.4" width="7.2" height="7.2" rx="2" style="fill: var(--node-fill); stroke: var(--wire-data); stroke-width: 1.2"/>

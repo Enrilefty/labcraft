@@ -1489,8 +1489,10 @@ fn frame_terminals(body: &graph::BodyOf, frame: &place::FrameAt, arm: Option<Str
             if let Some((default, out)) = place::default_outside(terminal) {
                 let boxed = shapes.len();
                 shapes.extend(default.shapes(x - out, y));
-                // Its line comes last.
-                defaults.push((terminal.terminal.name.clone(), (boxed, shapes.len() - 1)));
+                if !terminal.is_required() {
+                    // Its line comes last.
+                    defaults.push((terminal.terminal.name.clone(), (boxed, shapes.len() - 1)));
+                }
             }
             let label = place::TerminalLabel::of(terminal);
             let at = label.at(side, x);
@@ -1854,6 +1856,9 @@ fn frame_hints(
             let mut hint = hint_at((&terminal.terminal.name, &terminal.terminal), at, half, placed, within);
             if side {
                 say_converted(&mut hint.text, converted.get(&graph::End::Right(index)));
+            }
+            if terminal.is_required() {
+                hint.text.push_str("\nno default: a call gives it");
             }
             // The part of a square of the function that is outside, where no terminal of a node says it.
             if body == 0 && terminal.crosses() {

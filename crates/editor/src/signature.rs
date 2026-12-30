@@ -266,8 +266,20 @@ pub(crate) fn text_box(shape: &Shape) -> Option<egui::Rect> {
 /// What of the label of a terminal of the frame of the function is under the pointer.
 enum LabelPart {
     Name,
-    /// The box of the default of an input, of whichever shape (notation 2.7).
+    /// The box of the default of an input, of whichever shape (notation 2.7), or the `?` in its place, with the line and the terminal
+    /// that join it to the square.
     Default,
+}
+
+/// The square of a terminal of the frame of the function, in units; none for an element parameter, and for another terminal.
+pub(crate) fn square_of(port: &Port) -> Option<egui::Rect> {
+    port.square.filter(|_| port.placed.is_none()).map(crate::fields::units)
+}
+
+/// The input of the function whose default, or the `?` in its place, is under `unit`, and the box of it (notation 2): what a click there
+/// selects.
+pub(crate) fn default_under(drawing: &Drawing, unit: Pos2) -> Option<(usize, egui::Rect)> {
+    label_under(drawing, unit).filter(|(_, part, _)| matches!(part, LabelPart::Default)).map(|(port, _, area)| (port, area))
 }
 
 /// The name of a terminal of the frame of the function, or the box of its default, under `unit`: the terminal by its
@@ -275,7 +287,11 @@ enum LabelPart {
 fn label_under(drawing: &Drawing, unit: Pos2) -> Option<(usize, LabelPart, egui::Rect)> {
     let default = drawing.ports.iter().enumerate().find_map(|(index, port)| {
         let area = port.constant.filter(|_| !port.input && frame_terminal(port).is_some()).map(crate::fields::units)?;
-        area.expand(2.0).contains(unit).then_some((index, LabelPart::Default, area))
+        let square = port.square.map_or(area, crate::fields::units);
+        let joined = egui::Rect::from_min_max(Pos2::new(area.right(), square.top()), Pos2::new(square.left(), square.bottom()));
+        // Its square is its terminal, however near the box is.
+        let there = (area.expand(2.0).contains(unit) || joined.contains(unit)) && !square_of(port).is_some_and(|square| square.contains(unit));
+        there.then_some((index, LabelPart::Default, area))
     });
     if default.is_some() {
         return default;
@@ -315,7 +331,7 @@ pub(crate) fn is_on_row(text: egui::Rect, point: Pos2) -> bool {
 /// too long for a field; empty when it has none.
 pub(crate) fn default_at(drawing: &Drawing, port: usize) -> String {
     match drawing.ports.get(port) {
-        Some(port) if port.literal.is_empty() && port.constant.is_some() => TOO_LONG.to_owned(),
+        Some(port) if port.literal.is_empty() && port.constant.is_some() && !port.required => TOO_LONG.to_owned(),
         Some(port) => port.literal.clone(),
         None => String::new(),
     }

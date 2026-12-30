@@ -81,16 +81,16 @@ fn a_drag_of_the_thumb_and_a_click_on_the_track_pan_and_a_drawing_that_fits_has_
     // At 400 %, from 60 units over the top of the drawing: wider than the view, and the view past its top.
     canvas.set_viewport(4.0, Vec2::new(0.0, -60.0));
     let rect = frame_rect(&ctx, &mut canvas, 0.0, vec![egui::Event::PointerMoved(Pos2::new(600.0, 300.0))], &shown);
-    // The numbers below are worked out by hand for this drawing, 494 × 116 units, on a canvas of 1340 × 560 points.
-    assert_eq!((drawn.width, drawn.height, rect), (49400, 11600, Rect::from_min_size(Pos2::ZERO, Vec2::new(1340.0, 560.0))));
+    // The numbers below are worked out by hand for this drawing, 526 × 116 units, on a canvas of 1340 × 560 points.
+    assert_eq!((drawn.width, drawn.height, rect), (52600, 11600, Rect::from_min_size(Pos2::ZERO, Vec2::new(1340.0, 560.0))));
     // At 400 %, the view is 335 × 140 units, from -60 to 80 down: the drawing goes past it to the right, and the view
     // past the drawing at the top, so both bars show. The horizontal track: 2 points in from the left and the bottom,
-    // 8 high, short of the corner that the vertical bar takes (8 and 2 more): 1326 long. Its thumb: 1326 × 335 / 494 =
-    // 899.21 points, from the left; the view has 494 - 335 = 159 units to move in, the thumb 426.79 points: 0.37255 units
+    // 8 high, short of the corner that the vertical bar takes (8 and 2 more): 1326 long. Its thumb: 1326 × 335 / 526 =
+    // 844.51 points, from the left; the view has 526 - 335 = 191 units to move in, the thumb 481.49 points: 0.39668 units
     // a point.
     let track = Rect::from_min_max(Pos2::new(2.0, 550.0), Pos2::new(1328.0, 558.0));
-    let size = 899.21;
-    // A drag of the thumb by 100 points to the right pans by 37.255 units.
+    let size = 844.51;
+    // A drag of the thumb by 100 points to the right pans by 39.668 units.
     let grab = Pos2::new(track.min.x + size / 2.0, track.center().y);
     let steps = [
         vec![egui::Event::PointerMoved(grab), button(grab, true)],
@@ -106,15 +106,15 @@ fn a_drag_of_the_thumb_and_a_click_on_the_track_pan_and_a_drawing_that_fits_has_
     }
     let (zoom, origin) = canvas.viewport();
     assert_eq!(zoom, 4.0);
-    assert!((origin.x - 37.255).abs() < 0.01, "{}", origin.x);
+    assert!((origin.x - 39.668).abs() < 0.01, "{}", origin.x);
     assert_eq!(origin.y, -60.0, "the horizontal bar moves along x alone");
     assert_eq!(intents, Vec::new(), "a press on a bar selects nothing");
-    // A click on the track after the thumb: one page, 335 units, on, which stops at 159, the last start the drawing allows.
+    // A click on the track after the thumb: one page, 335 units, on, which stops at 191, the last start the drawing allows.
     let after = Pos2::new(track.max.x - 4.0, track.center().y);
     let (_, intents) = click_with(&ctx, &mut canvas, after, 1.0, egui::Modifiers::NONE, &shown);
     assert_eq!(intents, Vec::new());
     let paged = canvas.viewport().1;
-    assert!((paged.x - 159.0).abs() < 0.01, "{}", paged.x);
+    assert!((paged.x - 191.0).abs() < 0.01, "{}", paged.x);
     // The vertical bar covers the view and the drawing, from -60 to 116, 176 units; its track 546 points, its thumb
     // 546 × 140 / 176 = 434.3 from the top. A click on the track under it: one page down, 140 units, which stops at
     // 116 - 140 = -24, the last start that extent allows.

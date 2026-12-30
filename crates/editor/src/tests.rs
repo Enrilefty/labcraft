@@ -3650,10 +3650,13 @@ fn the_ghost_of_a_drop_from_the_palette_is_the_block_with_the_insertion_marked()
         assert!(near(&rings, expected), "a ring at {expected:?}: {rings:?}");
     }
     assert_eq!(rings.len(), 2, "{rings:?}");
+    // Not the `?` of the input of the function, which has no default, in grey.
+    let muted = Theme::Light.color("ink.muted");
+    let is_muted = |text: &egui::epaint::TextShape| text.galley.job.sections.iter().all(|section| section.format.color == muted);
     let holes: Vec<Pos2> = painted
         .iter()
         .filter_map(|clipped| match &clipped.shape {
-            Painted::Text(text) if text.galley.job.text == "?" => Some(text.pos + text.galley.size() / 2.0),
+            Painted::Text(text) if text.galley.job.text == "?" && !is_muted(text) => Some(text.pos + text.galley.size() / 2.0),
             _ => None,
         })
         .collect();
@@ -3733,7 +3736,8 @@ fn the_ghost_is_a_box_until_the_block_comes_and_the_frame_does_not_wait() {
     assert!((boxed.size() - Vec2::new(16.0, 32.0) * zoom).length() < 0.5, "{boxed:?}");
     let rings = painted.iter().filter(|clipped| matches!(&clipped.shape, Painted::Circle(circle) if circle.stroke.color == select)).count();
     assert_eq!(rings, 0);
-    assert!(!texts(&painted).iter().any(|text| text == "?"), "no hole off a wire");
+    // That of the input of the function, which has no default.
+    assert_eq!(texts(&painted).iter().filter(|text| *text == "?").count(), 1, "no hole off a wire");
     egui::DragAndDrop::clear_payload(&ctx);
 }
 

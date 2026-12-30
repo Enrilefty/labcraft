@@ -112,6 +112,8 @@ pub struct Seldom {
     /// For the input of a structure where an outer value enters, and for the terminal inside of such a notch: the name by which it enters, which names its notch in `layout` (spec 11),
     /// when that is not the one it shows: `m` for `m = k`, which shows `k`.
     pub enters_as: Option<String>,
+    /// For an input of the function: whether it is variadic, which a call may give no value and which takes no default (spec 5.4).
+    pub variadic: bool,
 }
 
 impl labcraft_check::places::Slot for Terminal {
@@ -306,6 +308,7 @@ impl Terminal {
             unread: false,
             bound_in: None,
             enters_as: None,
+            variadic: false,
         };
         self.seldom.as_deref().unwrap_or(&NONE)
     }
@@ -318,6 +321,10 @@ impl Terminal {
         if literal.is_some() || self.seldom.is_some() {
             self.seldom_mut().literal = literal;
         }
+    }
+
+    fn set_variadic(&mut self) {
+        self.seldom_mut().variadic = true;
     }
 
     fn set_in_parts(&mut self, values: Vec<String>) {
@@ -470,6 +477,12 @@ impl FrameTerminal {
             Edge::Notch => !matches!(self.within, Within::Arm { .. }),
             Edge::Element | Edge::Bound | Edge::Until | Edge::Yield => false,
         }
+    }
+
+    /// Whether it is an input of the function that a call must give: it has no default, and is neither an element parameter nor
+    /// variadic. A `?` in grey stands where its default would (notation 2).
+    pub fn is_required(&self) -> bool {
+        self.edge == Edge::Input && self.terminal.constant.is_none() && !self.terminal.seldom().variadic
     }
 
     /// Where it stands on the edge at `edge`, the right one when `right`: there, or inside of its square.

@@ -99,25 +99,45 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <rect x="74" y="306" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
 <rect x="1234" y="114" width="12" height="12" rx="2.4" style="fill: var(--wire-data)"/>
 <rect x="1234" y="306" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
+<rect x="69" y="141" width="6" height="6" style="fill: var(--wire-resource)"/>
 <rect x="85" y="141" width="6" height="6" style="fill: var(--wire-resource)"/>
+<circle cx="72" cy="168" r="3" style="fill: var(--wire-data)"/>
 <circle cx="88" cy="168" r="3" style="fill: var(--wire-data)"/>
+<circle cx="72" cy="216" r="3" style="fill: var(--wire-data)"/>
 <circle cx="88" cy="216" r="3" style="fill: var(--wire-data)"/>
+<circle cx="72" cy="240" r="3" style="fill: var(--wire-data)"/>
 <circle cx="88" cy="240" r="3" style="fill: var(--wire-data)"/>
+<circle cx="72" cy="264" r="3" style="fill: var(--wire-data)"/>
 <circle cx="88" cy="264" r="3" style="fill: var(--wire-data)"/>
 <polygon points="69,309 75,312 69,315 71,312" style="fill: var(--wire-error)"/>
 <polygon points="85,309 91,312 85,315 87,312" style="fill: var(--wire-error)"/>
 <circle cx="1232" cy="120" r="3" style="fill: var(--wire-data)"/>
 <polygon points="1229,309 1235,312 1229,315 1231,312" style="fill: var(--wire-error)"/>
+<rect x="42.98" y="138" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="147.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,144 69,144" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="138.18" width="26.06" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="147.65" font-size="10" style="fill: var(--node-title)">dmm</text>
+<rect x="42.98" y="162" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="171.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,168 69,168" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="162.18" width="64.38" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="171.65" font-size="10" style="fill: var(--node-title)">target</text>
 <text x="136.12" y="171.28" font-size="9" style="fill: var(--ink-muted)">[V]</text>
+<rect x="42.98" y="210" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="219.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,216 69,216" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="210.18" width="82.44" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="219.65" font-size="10" style="fill: var(--node-title)">tolerance</text>
 <text x="154.18" y="219.28" font-size="9" style="fill: var(--ink-muted)">[V]</text>
+<rect x="42.98" y="234" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="243.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,240 69,240" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="234.18" width="44.12" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="243.65" font-size="10" style="fill: var(--node-title)">period</text>
+<rect x="42.98" y="258" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="267.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,264 69,264" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="258.18" width="50.14" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="267.65" font-size="10" style="fill: var(--node-title)">timeout</text>
 <rect x="18.92" y="306" width="42.08" height="12" rx="2" style="fill: var(--pill-fill); stroke: var(--wire-error); stroke-width: 1"/>

@@ -57,16 +57,17 @@ fn an_input_and_an_output_have_a_full_square_on_the_edge_and_their_terminal_insi
 }
 
 /// Where nothing stands outside, no terminal does: the square alone goes past the edge, by 6. A default stands left of a terminal,
-/// 8 + 3 + 8 from the edge, then its box.
+/// 8 + 3 + 8 from the edge, then its box, and so does the `?` of an input that has none.
 #[test]
-fn a_default_alone_has_a_terminal_outside() {
+fn a_default_or_its_question_mark_has_a_terminal_outside() {
     let drawing = drawing_of(EDGE);
-    for (caption, output) in [("reading", false), ("low_enough", true), ("name", true), ("err", true)] {
+    for (caption, output) in [("low_enough", true), ("name", true), ("err", true)] {
         let port = terminal(&drawing, caption, output);
         assert_eq!((reach_outside(&drawing, port), port.constant), (600, None), "{caption}");
     }
     let left = drawing.bodies[0].frame.0;
-    for caption in ["low", "high", "label", "all", "err"] {
+    for caption in ["reading", "low", "high", "label", "all", "err"] {
+        assert_eq!(terminal(&drawing, caption, false).required, caption == "reading", "{caption}");
         let (x, y, width, height) = terminal(&drawing, caption, false).constant.unwrap_or_else(|| panic!("{caption} has a default"));
         assert_eq!(x + width, left - 800 - 300 - 800, "{caption}");
         assert_eq!(y + height / 2, terminal(&drawing, caption, false).y, "{caption}");
@@ -79,6 +80,34 @@ fn an_element_parameter_keeps_its_mark_on_the_edge() {
     let drawing = drawing_of(EDGE);
     let stop = terminal(&drawing, "stop", false);
     assert_eq!((stop.x, stop.square, stop.constant), (drawing.bodies[0].frame.0, None, None));
+}
+
+/// The texts and the outlines outside of the frame: the `?` of an input without a default in grey, its outline whole, and that of a
+/// default left to write (`= ?`), an error, in the colour of errors, dashed.
+#[test]
+fn no_default_is_grey_and_a_hole_is_an_error() {
+    for (default, codes, ink, dashed) in [("", &[][..], "ink.muted", false), (" = ?", &["LC2101", "LC3017"][..], "mark.invalid", true)] {
+        let text = format!("labcraft 1\n\nuse core\n\nfn main(x: f64{default}) -> (y: f64) {{\n    y = core.neg(x)\n}}\n");
+        let drawing = drawing_that_says(&[("main.lcf", &text)], codes);
+        let edge = drawing.groups.iter().find(|group| group.terminals.is_some()).unwrap();
+        let area = terminal(&drawing, "x", false).constant.unwrap();
+        let marks: Vec<_> = texts(&edge.shapes).into_iter().filter(|(text, ..)| text == "?").map(|(_, token, _)| token).collect();
+        assert_eq!(marks, [ink], "{default}");
+        let outline = edge.shapes.iter().find_map(|shape| match shape {
+            Shape::Rect { x, y, width, height, paint, .. } if (*x, *y, *width, *height) == area => Some(paint.clone()),
+            _ => None,
+        });
+        assert_eq!(outline.map(|paint| paint.dashed), Some(dashed), "{default}");
+    }
+}
+
+/// A variadic input takes no default and a call may give it no value (spec 5.4): nothing stands outside.
+#[test]
+fn a_variadic_input_has_nothing_outside() {
+    let text = "labcraft 1\n\nuse core\n\nfn main(x: f64, others: f64...) -> (y: f64, all: [f64]) {\n    y = core.neg(x)\n    all = others\n}\n";
+    let drawing = drawing_of(text);
+    let others = terminal(&drawing, "others", false);
+    assert_eq!((reach_outside(&drawing, others), others.constant, others.required), (600, None, false));
 }
 
 /// A `?` as the default of an input stands outside as a value does.

@@ -2722,9 +2722,14 @@ impl Canvas {
             }
             // The box of an inline constant gives its terminal the focus, as the keys do: Delete removes it, Enter opens its
             // field; a double-click edits it (notation 2.6, 2.7; decisions of the owner, 2026-12-17).
-            Some(Clicked::Constant(port, _)) => {
+            Some(Clicked::Constant(port, _)) if drawing.ports.get(port).is_some_and(|found| found.placed.is_some()) => {
                 self.focus_terminal(port, input);
                 return;
+            }
+            // The default of an input of the function selects that input, whatever a click on a terminal does.
+            Some(Clicked::Constant(port, _)) => {
+                let name = drawing.ports.get(port).and_then(signature::frame_terminal);
+                name.and_then(|name| self.index.terminal(&name)).map(|terminal| (terminal, None))
             }
             // The pill of a field opens the list of the fields again: the one chosen replaces it, the route kept (notation 2.7,
             // "A field of a struct").
@@ -3772,7 +3777,13 @@ impl Canvas {
                 put(&painted, Vec2::ZERO);
             }
             let ring = egui::Stroke::new((style::mark_width() as f32 / 100.0 * zoom).max(1.0), theme.color("select.stroke"));
-            for hint in self.found.terminals.iter().filter_map(|&at| drawing.hints.get(at)) {
+            for (at, hint) in self.found.terminals.iter().filter_map(|&at| Some((at, drawing.hints.get(at)?))) {
+                // An input or an output of the function by its square; an element parameter, by its mark.
+                if let Some((area, radius)) = select::port_of(drawing, at).and_then(|port| lit::around_a_square(drawing, port)) {
+                    let area = Rect::from_min_max(to_screen(area.min.to_vec2()), to_screen(area.max.to_vec2()));
+                    painter.rect_stroke(area, radius * zoom, ring, egui::StrokeKind::Middle);
+                    continue;
+                }
                 painter.circle_stroke(to_screen(select::hint_rect(hint).center().to_vec2()), hint.width.min(hint.height) as f32 / 200.0 * zoom, ring);
             }
             // What a click would take, over what is selected; a wire is lit where it is drawn, above.

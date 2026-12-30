@@ -8,7 +8,7 @@ use egui::{Pos2, Rect, Vec2};
 use labcraft_diagram::{Detail, Drawing, style};
 
 use crate::select::Hit;
-use crate::{Canvas, Frame, Theme, arrays, fields, lifting, open, paths, select, wiring};
+use crate::{Canvas, Frame, Theme, arrays, fields, lifting, open, paths, select, signature, wiring};
 
 /// What a click takes at a point.
 #[derive(Clone, Debug, PartialEq)]
@@ -21,7 +21,7 @@ pub(crate) enum Clicked {
     Plus(usize),
     /// The pill of a field, as [`paths::pill_under`] gives it: the list of the fields opens.
     FieldPill((usize, usize)),
-    /// The box of a constant written on a terminal: that terminal, by its index in [`Drawing::ports`], and the box in units.
+    /// The box of a constant written on a terminal, or of the default of an input of the function: that terminal, by its index in [`Drawing::ports`], and the box in units.
     Constant(usize, Rect),
     /// An open wire, and whether by its end.
     Open(open::Open, bool),
@@ -48,6 +48,16 @@ impl Clicked {
             Clicked::Open(open, _) => Some((open.group, None)),
             _ => None,
         }
+    }
+
+    /// The square of the terminal of the function that it is, by that terminal (notation 2).
+    fn square_of_the_function(&self, drawing: &Drawing) -> Option<usize> {
+        let port = match self {
+            Clicked::Terminal(port) => *port,
+            Clicked::Selects(Hit::Terminal(hint), _) => select::port_of(drawing, *hint)?,
+            _ => return None,
+        };
+        signature::square_of(drawing.ports.get(port)?).map(|_| port)
     }
 
     /// The centre of the terminal it is, in units.
@@ -139,6 +149,9 @@ impl Canvas {
             return Some(Clicked::Plus(placed));
         }
         if let Some((port, area)) = fields::constant_under(drawing, at, &visible) {
+            return Some(Clicked::Constant(port, area));
+        }
+        if let Some((port, area)) = signature::default_under(drawing, at) {
             return Some(Clicked::Constant(port, area));
         }
         if let Some(pill) = paths::pill_under(drawing, at, &visible) {
@@ -239,6 +252,15 @@ pub(crate) fn around_a_square(drawing: &Drawing, port: usize) -> Option<(Rect, f
 pub(crate) fn paint(painter: &egui::Painter, drawing: &Drawing, taken: &Clicked, theme: Theme, zoom: f32, to_screen: &dyn Fn(Vec2) -> Pos2) {
     let thin = egui::Stroke::new((style::mark_width() as f32 / 200.0 * zoom).max(LEAST_LINE), theme.color("select.stroke"));
     let screen = |area: Rect| Rect::from_min_max(to_screen(area.min.to_vec2()), to_screen(area.max.to_vec2()));
+    let around = |port: usize| {
+        if let Some((area, radius)) = around_a_square(drawing, port) {
+            painter.rect_stroke(screen(area), radius * zoom, thin, egui::StrokeKind::Middle);
+        }
+    };
+    if let Some(port) = taken.square_of_the_function(drawing) {
+        around(port);
+        return;
+    }
     if let Some(centre) = taken.terminal(drawing) {
         painter.circle_stroke(to_screen(centre.to_vec2()), (RING * zoom).max(LEAST_RING), thin);
         return;
@@ -247,11 +269,7 @@ pub(crate) fn paint(painter: &egui::Painter, drawing: &Drawing, taken: &Clicked,
         Clicked::Constant(_, area) => {
             painter.rect_stroke(screen(*area), style::radius() as f32 / 100.0 * zoom, thin, egui::StrokeKind::Outside);
         }
-        Clicked::Square(port) => {
-            if let Some((area, radius)) = around_a_square(drawing, *port) {
-                painter.rect_stroke(screen(area), radius * zoom, thin, egui::StrokeKind::Middle);
-            }
-        }
+        Clicked::Square(port) => around(*port),
         Clicked::Selects(Hit::Node(placed), _) => {
             // On the outline of a selection, corners included: the two are one when both show.
             for shape in labcraft_diagram::selected_node(drawing, *placed) {

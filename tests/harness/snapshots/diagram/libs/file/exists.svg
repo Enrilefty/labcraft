@@ -13,12 +13,16 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <rect x="202" y="66" width="12" height="12" rx="2.4" style="fill: var(--wire-data)"/>
 <rect x="202" y="90" width="12" height="12" rx="2.4" style="fill: var(--wire-data)"/>
 <rect x="202" y="114" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
+<rect x="69" y="93.9" width="6" height="4.2" style="fill: var(--wire-data)"/>
 <rect x="85" y="93.9" width="6" height="4.2" style="fill: var(--wire-data)"/>
 <polygon points="69,117 75,120 69,123 71,120" style="fill: var(--wire-error)"/>
 <polygon points="85,117 91,120 85,123 87,120" style="fill: var(--wire-error)"/>
 <polygon points="200,69 203,72 200,75 197,72" style="fill: var(--wire-data)"/>
 <polygon points="200,93 203,96 200,99 197,96" style="fill: var(--wire-data)"/>
 <polygon points="197,117 203,120 197,123 199,120" style="fill: var(--wire-error)"/>
+<rect x="42.98" y="90" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="99.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,96 69,96" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="90.18" width="32.08" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="99.65" font-size="10" style="fill: var(--node-title)">path</text>
 <rect x="18.92" y="114" width="42.08" height="12" rx="2" style="fill: var(--pill-fill); stroke: var(--wire-error); stroke-width: 1"/>

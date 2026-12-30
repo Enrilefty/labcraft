@@ -1711,10 +1711,10 @@ fn a_placed_node_keeps_its_place() {
     // above it: at 72 - 24 - 16 = 32
     // from the corner, higher than the header of 24 and its margin of 16 (40). The frame grows up by 8 so that it holds
     // it: its top is at the margin, 16, its corner 8 lower, at 24 (notation 5).
-    // Across, the margin of 16 is around everything: the square of `x` reaches 6 left of the frame, 22, up to the grid of 8:
-    // the frame is at 24.
-    assert_eq!((y.x, y.y), (2400 + 6600, 2400 + 7200));
-    assert_eq!((a.x, a.y), (2400 + 5600, 2400 + 3200));
+    // Across, the margin of 16 is around everything: left of the frame, the `?` of `x`, which has no default, reaches 8 + 3 + 8 and its
+    // box, one cell of 10 (6.02) between its two rounded sides of 6: 37.02, 53.02 with the margin, up to the grid of 8: the frame is at 56.
+    assert_eq!((y.x, y.y), (5600 + 6600, 2400 + 7200));
+    assert_eq!((a.x, a.y), (5600 + 5600, 2400 + 3200));
 }
 
 /// #316 (notation 2.1, "A partial `layout` section"): a node that the file places over a node of the chain stays where
@@ -2741,7 +2741,10 @@ fn a_name_of_a_terminal_shows_from_75_percent_and_a_title_always() {
         details,
         [
             ("fn main".to_owned(), crate::Detail::Title),
+            // The `?` of an input without a default, as the text of any constant.
+            ("?".to_owned(), crate::Detail::Label),
             ("x".to_owned(), crate::Detail::Name),
+            ("?".to_owned(), crate::Detail::Label),
             ("n".to_owned(), crate::Detail::Name),
             ("y".to_owned(), crate::Detail::Name)
         ]
@@ -6189,7 +6192,7 @@ layout {{
 }
 
 /// #192, point 3: a node that the file places right after the name of the terminal on the left of the frame, `xx`, from 16
-/// to 28.04, at 36 in the frame, 60 in the drawing (whose frame starts at 24): its wire bends before the block, not inside it.
+/// to 28.04, at 36 in the frame, 92 in the drawing (whose frame starts at 56): its wire bends before the block, not inside it.
 #[test]
 fn a_wire_bends_before_a_node_placed_over_the_names_of_the_frame() {
     let main = "labcraft 1
@@ -6209,9 +6212,9 @@ layout {
 ";
     let drawing = drawing_of(main);
     let found = branches(wire_of(&drawing, "xx"));
-    let into: Vec<_> = found.iter().filter(|branch| branch.last().is_some_and(|&(x, _)| x == 6000)).collect();
+    let into: Vec<_> = found.iter().filter(|branch| branch.last().is_some_and(|&(x, _)| x == 9200)).collect();
     assert!(!into.is_empty(), "{found:?}");
-    assert!(into.iter().all(|branch| branch.iter().all(|&(x, _)| x <= 6000)), "{found:?}");
+    assert!(into.iter().all(|branch| branch.iter().all(|&(x, _)| x <= 9200)), "{found:?}");
 }
 
 /// #781: a constant that the file places along the top, 120 wide, over `a` (80 to 96) and `b` (160 to 176) which a wire
@@ -7441,7 +7444,8 @@ fn the_terminal_of_a_function_reference_is_f() {
             _ => None,
         })
         .collect();
-    assert_eq!(glyphs.len(), 2, "{written}");
+    // On each side of the square of `f`, and on the input of the call.
+    assert_eq!(glyphs.len(), 3, "{written}");
     for (disc, text) in glyphs {
         assert!(disc.starts_with("<circle ") && disc.ends_with(" r=\"3\" style=\"fill: var(--node-fill)\"/>"), "{disc}");
         assert!(text.contains(" font-size=\"6.19\" style=\"fill: var(--wire-data)\">"), "{text}");
@@ -7610,7 +7614,8 @@ fn a_hole_is_a_dashed_pill() {
     assert_eq!((dashed, marks), (5, 5));
     let text = |wanted: &str| {
         shapes.iter().find_map(|shape| match shape {
-            Shape::Text { runs, .. } => runs.iter().find(|run| run.text == wanted).map(|run| run.token),
+            // Not the `?` of `x`, an input without a default, in grey.
+            Shape::Text { runs, .. } => runs.iter().find(|run| run.text == wanted && run.token != "ink.muted").map(|run| run.token),
             _ => None,
         })
     };

@@ -333,15 +333,23 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <rect x="4770" y="746" width="12" height="12" rx="2.4" style="fill: var(--wire-resource)"/>
 <rect x="4770" y="770" width="12" height="12" rx="2.4" style="fill: var(--wire-data)"/>
 <rect x="4770" y="794" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
+<rect x="69" y="749" width="6" height="6" style="fill: var(--wire-resource)"/>
 <rect x="85" y="749" width="6" height="6" style="fill: var(--wire-resource)"/>
+<rect x="69" y="773.9" width="6" height="4.2" style="fill: var(--wire-data)"/>
 <rect x="85" y="773.9" width="6" height="4.2" style="fill: var(--wire-data)"/>
 <polygon points="69,797 75,800 69,803 71,800" style="fill: var(--wire-error)"/>
 <polygon points="85,797 91,800 85,803 87,800" style="fill: var(--wire-error)"/>
 <rect x="4765" y="749" width="6" height="6" style="fill: var(--wire-resource)"/>
 <rect x="4765" y="773.9" width="6" height="4.2" style="fill: var(--wire-data)"/>
 <polygon points="4765,797 4771,800 4765,803 4767,800" style="fill: var(--wire-error)"/>
+<rect x="42.98" y="746" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="755.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,752 69,752" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="746.18" width="50.14" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="755.65" font-size="10" style="fill: var(--node-title)">session</text>
+<rect x="42.98" y="770" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="779.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,776 69,776" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="770.18" width="50.14" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="779.65" font-size="10" style="fill: var(--node-title)">command</text>
 <rect x="18.92" y="794" width="42.08" height="12" rx="2" style="fill: var(--pill-fill); stroke: var(--wire-error); stroke-width: 1"/>

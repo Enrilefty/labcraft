@@ -235,6 +235,7 @@ pub(crate) fn build(context: &Context<'_, '_>, drawing: &mut Drawing) {
                 // The heights that `layout` gives are those of a loop and of the tabs (notation 5.2).
                 fixed: (loop_body.is_some() || context.tabs.contains(&index))
                     && graph.notches_at.get(&index).is_some_and(|fixed| fixed.contains_key(&input)),
+                required: false,
                 latent: false,
                 pills: pills.remove(&(index, input)).unwrap_or_default(),
                 typed: terminal.seldom().typed,
@@ -319,6 +320,7 @@ pub(crate) fn build(context: &Context<'_, '_>, drawing: &mut Drawing) {
                 part: String::new(),
                 read: false,
                 fixed: false,
+                required: false,
                 latent: false,
                 pills: Vec::new(),
                 typed: false,
@@ -381,6 +383,7 @@ pub(crate) fn build(context: &Context<'_, '_>, drawing: &mut Drawing) {
                 part: String::new(),
                 read: false,
                 fixed: false,
+                required: false,
                 latent: is_latent,
                 pills: Vec::new(),
                 typed: false,
@@ -573,6 +576,7 @@ pub(crate) fn build(context: &Context<'_, '_>, drawing: &mut Drawing) {
                     read: !input && wire.is_some(),
                     fixed: body == 0
                         && if right { graph.terminals_at.right.contains_key(&index) } else { graph.terminals_at.left.contains_key(&index) },
+                    required: terminal.is_required(),
                     latent: false,
                     pills: Vec::new(),
                     typed: false,

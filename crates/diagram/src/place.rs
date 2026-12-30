@@ -1277,13 +1277,15 @@ impl OutsideConstant {
     }
 }
 
-/// The default of an input of the function, outside of its frame (notation 2), and how far outside the edge the terminal is that it
-/// is joined to. None for another terminal, and for a required input.
+/// The default of an input of the function, outside of its frame (notation 2), or the `?` in the place of one, and how far outside the
+/// edge the terminal is that it is joined to. None for another terminal, and for a variadic input.
 pub fn default_outside(found: &FrameTerminal) -> Option<(OutsideConstant, i64)> {
     if found.edge != Edge::Input {
         return None;
     }
-    Some((OutsideConstant::of(&found.terminal)?, Crossing::of(found)?.outside_at()))
+    let required = || OutsideConstant { boxed: ConstantBox::no_default(), family: found.terminal.family };
+    let outside = OutsideConstant::of(&found.terminal).or_else(|| found.is_required().then(required))?;
+    Some((outside, Crossing::of(found)?.outside_at()))
 }
 
 /// The height of a terminal of a node, from the top of its block.

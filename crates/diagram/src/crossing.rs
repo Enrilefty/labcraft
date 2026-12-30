@@ -1,7 +1,7 @@
 //! What stands on the edge of a frame where a value crosses it (notation 5): a square across the edge, with a terminal
 //! outside and a terminal inside. A full square passes the value on as it is; a hollow one says by its sign what the
 //! structure does with it: a carry, the array that a `for` goes through, its range, a `collect`, a `last`. That of an input
-//! or an output of the function (notation 2) is full, with a terminal outside for a default alone.
+//! or an output of the function (notation 2) is full, with a terminal outside for its default alone, or for the `?` in its place.
 
 use crate::graph::{Edge, Family, FrameTerminal, Terminal};
 use crate::shape::{Paint, Shape, Token};
@@ -40,7 +40,7 @@ pub struct Crossing<'t> {
     /// For a range, the text of its bounds.
     bounds: Option<&'t str>,
     /// How many terminals it has outside: one, but for a range, one for each bound that a wire gives, and for the function, whose
-    /// input has one when its default stands there and whose output has none.
+    /// input has one, but a variadic one, and whose output has none.
     outer: usize,
     /// Whether the line binds its output to `_`: its terminal outside is hollow, as that of a node (notation 3.1).
     ignored: bool,
@@ -87,7 +87,7 @@ impl<'t> Crossing<'t> {
             bounds: (found.edge == Edge::Range).then(|| found.start.as_deref().unwrap_or("..")),
             outer: match found.edge {
                 Edge::Range => found.wired.min(2),
-                Edge::Input => usize::from(found.terminal.constant.is_some()),
+                Edge::Input => usize::from(found.terminal.constant.is_some() || found.is_required()),
                 Edge::Output => 0,
                 _ => 1,
             },

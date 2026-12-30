@@ -65,8 +65,11 @@ Craft family:
 - **What crosses the edge of the function** does so as at the edge of a structure (5), by a full square across the edge, in the
   colour of its type, with its terminal inside, 8 from the edge. Outside of the frame stands what the function is given and what it
   shows; inside, what it does with it. The default of an input, a `?` left to write and the `none` of an `err` stand
-  outside, left of the square, joined to a terminal outside, 8 from the edge too, as a constant given to a structure is (5.1). Where
-  nothing stands outside, there is no terminal there: an input without a default, an output. An element parameter (spec 10.1)
+  outside, left of the square, joined to a terminal outside, 8 from the edge too, as a constant given to a structure is (5.1). An input
+  without a default, which a call must give, has there a `?` in `ink.muted`, its outline whole: nothing is wrong, the function
+  checks and is called. The `?` that a default is written with (`= ?`) is a hole, an error, dashed in `mark.invalid`
+  ([2.5](diagram-editing.md)). Where nothing stands outside, there is no terminal there: an output, and a variadic input, which takes no
+  default (spec 5.4). An element parameter (spec 10.1)
   crosses nothing: its mark stays on the edge (3.1).
 - Orthogonal wires, rounded corners (radius 6). Grid of 8 units.
 - Canvas units: 1 unit = 1 logical pixel at 100% zoom; `node x at (40, 80)` places the top-left corner
@@ -1059,8 +1062,8 @@ chain crosses the frame in a straight line (2.1).
   or a duration that an `events` waits on (5.3), an `until`. An output of a loop bound to `_` has its terminal outside
   hollow, as that of a node (3.1). A click on the square selects it, and one beside it the terminal of that side
   ([2.6](diagram-editing.md)); a double-click or a wire dropped on it reaches the nearer of its two terminals that takes it. The name of a terminal of a loop or of the function starts 16 from the edge, past the square, 4 further for
-  each dimension of an array. The square of an input or of an output of the function (2) is full; having one terminal, it is that
-  terminal for a click, a drag and a wire.
+  each dimension of an array. The square of an input or of an output of the function (2) is full, and is its terminal inside
+  for a click, a drag and a wire; the terminal outside of an input goes with its default.
 - **Outer values** used inside (spec 6): the wire crosses the edge by its square, its **notch**. A value that is also the selector of a `match` or a `handle` enters by the
   selector, which serves as its notch: one wire outside, not two side by side. The developer can still
   give it a notch of its own, which the `layout` section keeps (spec 11). The notches of a frame (a loop, a `match`, a

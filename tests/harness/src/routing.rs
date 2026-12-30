@@ -922,27 +922,27 @@ fn main(x: f64) -> () {{
                               c = core.neg(a)\n    k = \"SYST:REM\"\n    y = core.abs(b)\n    z = c\n}\n\nlayout {\n    node a at (80, 72)\n    node b at \
                               (160, 72)\n    node c at (208, 8)\n    node k at (72, 40) size (120, 16)\n    node y at (240, 72)\n}\n";
 
-    /// Its way, worked out by hand from notation 2.2 in the compact view. The blocks, in units of the drawing: `a` 104 to 120
-    /// across and 136 to 168 down, `b` 184 to 200 and the same heights, `k` 96 to 238.02 and 104 to 120, `c` 232 to 248 and
-    /// 72 to 88. The wire leaves `a` at (120, 152) with the trunk of its value, whose vertical to `b` stands at 131. It goes
-    /// on up there to 128, 8 from `k` above and 8 from `b` below, runs right past `k`, whose names end at 241.02, up 8
-    /// after them, at 249.02, back left between `k` and `c`, in the middle of the 16 between the two, at 96, and up 8 before
-    /// the names of `c`, which start at 229, to enter `c` at 80.
+    /// Its way, worked out by hand from notation 2.2 in the compact view. The blocks, in units of the drawing: `a` 136 to 152
+    /// across and 136 to 168 down, `b` 216 to 232 and the same heights, `k` 128 to 270.02 and 104 to 120, `c` 264 to 280 and
+    /// 72 to 88. The wire leaves `a` at (152, 152) with the trunk of its value, whose vertical to `b` stands at 163. It goes
+    /// on up there to 128, 8 from `k` above and 8 from `b` below, runs right past `k`, whose names end at 273.02, up 8
+    /// after them, at 281.02, back left between `k` and `c`, in the middle of the 16 between the two, at 96, and up 8 before
+    /// the names of `c`, which start at 261, to enter `c` at 80.
     #[test]
     fn a_wire_whose_channel_holds_a_node_goes_round_it() {
         assert_eq!(crossings_of(&[NO_CHANNEL.to_owned()]), Vec::<String>::new());
         let mut drawing = drawn_text(NO_CHANNEL);
         let to_c = |drawing: &mut Drawing| -> Vec<(i64, i64)> {
             let wire = group_of(drawing, "a").wire.clone().expect("a wire");
-            wire.readers.iter().map(|(_, points)| points.clone()).find(|points| points.last() == Some(&(23_200, 8_000))).expect("a wire to `c`")
+            wire.readers.iter().map(|(_, points)| points.clone()).find(|points| points.last() == Some(&(26_400, 8_000))).expect("a wire to `c`")
         };
-        let way = [(120, 152), (131, 152), (131, 128), (249, 128), (249, 96), (221, 96), (221, 80), (232, 80)];
+        let way = [(152, 152), (163, 152), (163, 128), (281, 128), (281, 96), (253, 96), (253, 80), (264, 80)];
         let in_units = |points: Vec<(i64, i64)>| -> Vec<(i64, i64)> { points.iter().map(|&(x, y)| (x / 100, y / 100)).collect() };
         assert_eq!(in_units(to_c(&mut drawing)), way);
         // The checker says it of the route that the wire had before, straight up its channel through `k`.
         for (_, points) in &mut group_of(&mut drawing, "a").wire.as_mut().expect("a wire").readers {
-            if points.last() == Some(&(23_200, 8_000)) {
-                *points = vec![(12_000, 15_200), (13_100, 15_200), (13_100, 8_000), (23_200, 8_000)];
+            if points.last() == Some(&(26_400, 8_000)) {
+                *points = vec![(15_200, 15_200), (16_300, 15_200), (16_300, 8_000), (26_400, 8_000)];
             }
         }
         assert_eq!(super::crossings(&drawing, usize::MAX), ["main: the wire `a` crosses a node"]);

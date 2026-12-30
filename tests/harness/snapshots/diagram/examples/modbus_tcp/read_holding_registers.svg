@@ -293,6 +293,7 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <rect x="3530" y="490" width="12" height="12" rx="2.4" style="fill: var(--wire-data)"/>
 <rect x="3530" y="514" width="12" height="12" rx="2.4" style="fill: var(--wire-resource)"/>
 <rect x="3530" y="538" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
+<rect x="69" y="421" width="6" height="6" style="fill: var(--wire-resource)"/>
 <rect x="85" y="421" width="6" height="6" style="fill: var(--wire-resource)"/>
 <circle cx="72" cy="448" r="3" style="fill: var(--wire-data)"/>
 <circle cx="88" cy="448" r="3" style="fill: var(--wire-data)"/>
@@ -308,6 +309,9 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <polyline points="3524.5,493 3522.5,493 3522.5,499 3524.5,499" style="fill: none; stroke: var(--wire-data); stroke-width: 1.2"/>
 <rect x="3525" y="517" width="6" height="6" style="fill: var(--wire-resource)"/>
 <polygon points="3525,541 3531,544 3525,547 3527,544" style="fill: var(--wire-error)"/>
+<rect x="42.98" y="418" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="427.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,424 69,424" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="418.18" width="68.21" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="427.65" font-size="10" style="fill: var(--node-title)">connection</text>
 <polygon points="61,442 61,454 50.98,454 49.43,453.8 47.98,453.2 46.74,452.24 45.78,451 45.18,449.55 44.98,448 45.18,446.45 45.78,445 46.74,443.76 47.98,442.8 49.43,442.2 50.98,442" style="fill: var(--pill-fill); stroke: var(--wire-data); stroke-width: 1"/>

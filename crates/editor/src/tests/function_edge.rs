@@ -74,7 +74,37 @@ fn the_box_of_the_default_is_edited_and_made_required_where_it_stands() {
     }
 }
 
-/// The pin of a terminal that the file places stands outside, 4 past its square, or past the box of its default.
+/// All that stands outside is the default: a click on its box, its line or its terminal selects the input, a second one starts no wire,
+/// a double-click edits it, a right-click opens the menu of the input. So does the `?` of an input without a default, whose field opens
+/// empty and whose "Make required" is greyed.
+#[test]
+fn what_stands_outside_is_the_default_for_every_gesture() {
+    let drawn = drawing(LIMITS, &ViewState::default());
+    let edge = drawn.bodies[0].frame.0 as f32 / 100.0;
+    for (caption, name, text) in [("low", "input low", "220.0"), ("reading", "input reading", "")] {
+        let (_, square, default) = of(&drawn, caption);
+        let default = default.expect("a box outside");
+        // Its box, its line, its terminal, 8 from the edge.
+        for across in [default.center().x, default.right() + 4.0, edge - 8.0] {
+            let at = Pos2::new(across, square.center().y);
+            let (ctx, mut canvas) = canvas_of(&drawn);
+            let (_, intents) = click_with(&ctx, &mut canvas, at, 1.0, egui::Modifiers::NONE, &Shown::default());
+            let selected = selecting(&[], &[], &[name]);
+            assert!(intents.contains(&selected), "{caption} at {across}: {intents:?}");
+            click_with(&ctx, &mut canvas, at, 5.0, egui::Modifiers::NONE, &showing(&selected));
+            assert!(canvas.wiring.is_none(), "{caption} at {across}");
+            let (ctx, mut canvas) = canvas_of(&drawn);
+            double_click(&ctx, &mut canvas, at, 1.0);
+            assert_eq!(canvas.field.as_ref().map(|field| field.text.as_str()), Some(text), "{caption} at {across}");
+            let (target, menu) = menus::right_clicked(&drawn, at);
+            assert!(matches!(target, Target::Terminal(_)), "{target:?}");
+            let required = menu.iter().flatten().find(|line| line.entry == crate::menu::Entry::MakeRequired).expect("Make required");
+            assert_eq!(required.why.is_some(), text.is_empty(), "{caption}: {required:?}");
+        }
+    }
+}
+
+/// The pin of a terminal that the file places stands outside, 4 past its square, or past what stands there.
 #[test]
 fn the_pin_stands_past_what_is_outside() {
     let drawn =
@@ -83,7 +113,7 @@ fn the_pin_stands_past_what_is_outside() {
         let at = drawn.ports.iter().position(|port| port.frame && port.placed.is_none() && port.caption == caption).unwrap();
         crate::pins::terminal_area(&drawn, at).expect("a pin")
     };
-    assert_eq!(pin("reading").right(), of(&drawn, "reading").1.left() - 4.0);
+    assert_eq!(pin("reading").right(), of(&drawn, "reading").2.unwrap().left() - 4.0);
     assert_eq!(pin("low").right(), of(&drawn, "low").2.unwrap().left() - 4.0);
     assert_eq!(pin("y").left(), of(&drawn, "y").1.right() + 4.0);
 }

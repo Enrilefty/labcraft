@@ -906,9 +906,13 @@ pub struct Port {
     #[cfg_attr(feature = "serde", serde(default))]
     pub literal: String,
     /// Where the constant that it holds is drawn, its whole box (notation 2.7), for a hole too, and for the default of an
-    /// input of the function: what the pointer asks. None without one.
+    /// input of the function: what the pointer asks. For an input of the function that is [`Port::required`], the `?` in the place of
+    /// its default. None without one.
     #[cfg_attr(feature = "serde", serde(default))]
     pub constant: Option<Area>,
+    /// An input of the function without a default, which a call must give (notation 2). False for another terminal.
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub required: bool,
     /// Where the tag of the element that it names is drawn (notation 3.1), its whole box. None without one.
     #[cfg_attr(feature = "serde", serde(default))]
     pub tag: Option<Area>,

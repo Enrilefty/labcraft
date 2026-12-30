@@ -14,6 +14,7 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <rect x="218" y="66" width="12" height="12" rx="2.4" style="fill: var(--wire-data)"/>
 <rect x="218" y="90" width="12" height="12" rx="2.4" style="fill: var(--wire-resource)"/>
 <rect x="218" y="114" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
+<rect x="69" y="69" width="6" height="6" style="fill: var(--wire-resource)"/>
 <rect x="85" y="69" width="6" height="6" style="fill: var(--wire-resource)"/>
 <circle cx="72" cy="96" r="3" style="fill: var(--wire-data)"/>
 <circle cx="88" cy="96" r="3" style="fill: var(--wire-data)"/>
@@ -22,6 +23,9 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <rect x="213" y="69.9" width="6" height="4.2" style="fill: var(--wire-data)"/>
 <rect x="213" y="93" width="6" height="6" style="fill: var(--wire-resource)"/>
 <polygon points="213,117 219,120 213,123 215,120" style="fill: var(--wire-error)"/>
+<rect x="42.98" y="66" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="75.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,72 69,72" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="66.18" width="44.12" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="75.65" font-size="10" style="fill: var(--node-title)">socket</text>
 <polygon points="61,90 61,102 26.9,102 25.35,101.8 23.9,101.2 22.66,100.24 21.7,99 21.1,97.55 20.9,96 21.1,94.45 21.7,93 22.66,91.76 23.9,90.8 25.35,90.2 26.9,90" style="fill: var(--pill-fill); stroke: var(--wire-data); stroke-width: 1"/>

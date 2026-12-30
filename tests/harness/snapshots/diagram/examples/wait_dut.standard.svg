@@ -36,14 +36,22 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <rect x="74" y="402" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
 <rect x="1746" y="170" width="12" height="12" rx="2.4" style="fill: var(--wire-data)"/>
 <rect x="1746" y="402" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
+<rect x="69" y="309" width="6" height="6" style="fill: var(--wire-resource)"/>
 <rect x="85" y="309" width="6" height="6" style="fill: var(--wire-resource)"/>
+<circle cx="72" cy="360" r="3" style="fill: var(--wire-data)"/>
 <circle cx="88" cy="360" r="3" style="fill: var(--wire-data)"/>
 <polygon points="69,405 75,408 69,411 71,408" style="fill: var(--wire-error)"/>
 <polygon points="85,405 91,408 85,411 87,408" style="fill: var(--wire-error)"/>
 <polygon points="1744,173 1747,176 1744,179 1741,176" style="fill: var(--wire-data)"/>
 <polygon points="1741,405 1747,408 1741,411 1743,408" style="fill: var(--wire-error)"/>
+<rect x="42.98" y="306" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="315.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,312 69,312" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="306.18" width="38.1" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="315.65" font-size="10" style="fill: var(--node-title)">bench</text>
+<rect x="42.98" y="354" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="363.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,360 69,360" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="354.18" width="50.14" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="363.65" font-size="10" style="fill: var(--node-title)">timeout</text>
 <rect x="18.92" y="402" width="42.08" height="12" rx="2" style="fill: var(--pill-fill); stroke: var(--wire-error); stroke-width: 1"/>

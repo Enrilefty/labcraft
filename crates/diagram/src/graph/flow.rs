@@ -165,6 +165,9 @@ impl<'a> Builder<'a> {
                     .as_ref()
                     .and_then(|default| super::whole(labcraft_format::write_constant(default, self.names, super::LITERAL_BYTES)));
                 terminal.terminal.set_literal(literal);
+                if param.variadic {
+                    terminal.terminal.set_variadic();
+                }
                 terminal
             })
             .collect();

@@ -66,14 +66,22 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <rect x="74" y="1074" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
 <rect x="2250" y="1050" width="12" height="12" rx="2.4" style="fill: var(--wire-resource)"/>
 <rect x="2250" y="1074" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
+<rect x="69" y="1029" width="6" height="6" style="fill: var(--wire-resource)"/>
 <rect x="85" y="1029" width="6" height="6" style="fill: var(--wire-resource)"/>
+<rect x="69" y="1053.9" width="6" height="4.2" style="fill: var(--wire-data)"/>
 <rect x="85" y="1053.9" width="6" height="4.2" style="fill: var(--wire-data)"/>
 <polygon points="69,1077 75,1080 69,1083 71,1080" style="fill: var(--wire-error)"/>
 <polygon points="85,1077 91,1080 85,1083 87,1080" style="fill: var(--wire-error)"/>
 <rect x="2245" y="1053" width="6" height="6" style="fill: var(--wire-resource)"/>
 <polygon points="2245,1077 2251,1080 2245,1083 2247,1080" style="fill: var(--wire-error)"/>
+<rect x="42.98" y="1026" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="1035.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,1032 69,1032" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="1026.18" width="50.14" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="1035.65" font-size="10" style="fill: var(--node-title)">session</text>
+<rect x="42.98" y="1050" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="1059.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,1056 69,1056" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="1050.18" width="50.14" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="1059.65" font-size="10" style="fill: var(--node-title)">command</text>
 <rect x="18.92" y="1074" width="42.08" height="12" rx="2" style="fill: var(--pill-fill); stroke: var(--wire-error); stroke-width: 1"/>

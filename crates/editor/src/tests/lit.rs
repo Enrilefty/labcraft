@@ -178,7 +178,17 @@ impl Look {
         }
         if let Some(terminal) = self.shown.selection.terminals.first() {
             let of_the_function: Vec<_> = self.drawn.ports.iter().filter(|port| signature::frame_terminal(port).as_ref() == Some(terminal)).collect();
-            return (!ring(&of_the_function)).then(|| format!("the terminal of the function `{terminal}`"));
+            // The square of an input or an output, or the box of the default outside when the pointer is there; the mark of an element.
+            let outline =
+                |area: Rect| seen.things() == 1 && matches!(seen.boxes.as_slice(), [found] if near(found.min, area.min) && near(found.max, area.max));
+            let lit = of_the_function.iter().any(|port| {
+                let Some(square) = port.square.map(fields::units) else { return ring(&[port]) };
+                match port.constant.map(fields::units) {
+                    Some(area) if at.x < square.left() => outline(area),
+                    _ => outline(square.expand(2.0)),
+                }
+            });
+            return (!lit).then(|| format!("the terminal of the function `{terminal}`"));
         }
         (seen.things() > 0).then(|| "nothing".to_owned())
     }

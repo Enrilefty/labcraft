@@ -382,6 +382,12 @@ pub(crate) fn hit(drawing: &Drawing, index: &Index, groups: &[usize], at: Pos2, 
     node.map(Hit::Node)
 }
 
+/// The terminal of the frame of the function that the tooltip `hint` is of, by its index in [`Drawing::ports`].
+pub(crate) fn port_of(drawing: &Drawing, hint: usize) -> Option<usize> {
+    let name = drawing.hints.get(hint)?.selects.as_deref()?;
+    drawing.ports.iter().position(|port| crate::signature::frame_terminal(port).as_deref() == Some(name))
+}
+
 /// The node under a point, for a click and for the hover alike (architecture 12.4: one box): the innermost one, drawn
 /// last, on whose box the point is, a structure only by its header and its edges.
 pub(crate) fn node_at(drawing: &Drawing, index: &Index, at: Pos2, visible: &dyn Fn(Option<usize>) -> bool) -> Option<usize> {

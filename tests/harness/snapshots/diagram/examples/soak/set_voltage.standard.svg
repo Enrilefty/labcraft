@@ -39,14 +39,22 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <rect x="74" y="170" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
 <rect x="802" y="122" width="12" height="12" rx="2.4" style="fill: var(--wire-resource)"/>
 <rect x="802" y="170" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
+<rect x="69" y="125" width="6" height="6" style="fill: var(--wire-resource)"/>
 <rect x="85" y="125" width="6" height="6" style="fill: var(--wire-resource)"/>
+<circle cx="72" cy="152" r="3" style="fill: var(--wire-data)"/>
 <circle cx="88" cy="152" r="3" style="fill: var(--wire-data)"/>
 <polygon points="69,173 75,176 69,179 71,176" style="fill: var(--wire-error)"/>
 <polygon points="85,173 91,176 85,179 87,176" style="fill: var(--wire-error)"/>
 <rect x="797" y="125" width="6" height="6" style="fill: var(--wire-resource)"/>
 <polygon points="797,173 803,176 797,179 799,176" style="fill: var(--wire-error)"/>
+<rect x="42.98" y="122" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="131.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,128 69,128" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="122.18" width="44.12" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="131.65" font-size="10" style="fill: var(--node-title)">source</text>
+<rect x="42.98" y="146" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="155.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,152 69,152" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="146.18" width="70.4" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="155.65" font-size="10" style="fill: var(--node-title)">voltage</text>
 <text x="142.14" y="155.28" font-size="9" style="fill: var(--ink-muted)">[V]</text>

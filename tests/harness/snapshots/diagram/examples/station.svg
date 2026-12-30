@@ -80,7 +80,11 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <rect x="74" y="1210" width="12" height="12" rx="2.4" style="fill: var(--wire-data)"/>
 <rect x="74" y="1258" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
 <rect x="1498" y="1258" width="12" height="12" rx="2.4" style="fill: var(--wire-error)"/>
+<rect x="69" y="1141" width="6" height="6" style="fill: var(--wire-resource)"/>
 <rect x="85" y="1141" width="6" height="6" style="fill: var(--wire-resource)"/>
+<circle cx="72" cy="1192" r="3" style="fill: var(--node-fill); stroke: var(--wire-data); stroke-width: 1.5"/>
+<circle cx="72" cy="1192" r="1.5" style="fill: var(--wire-data)"/>
+<polyline points="68.5,1189 66.5,1189 66.5,1195 68.5,1195" style="fill: none; stroke: var(--wire-data); stroke-width: 1.2"/>
 <circle cx="88" cy="1192" r="3" style="fill: var(--node-fill); stroke: var(--wire-data); stroke-width: 1.5"/>
 <circle cx="88" cy="1192" r="1.5" style="fill: var(--wire-data)"/>
 <polyline points="91.5,1189 93.5,1189 93.5,1195 91.5,1195" style="fill: none; stroke: var(--wire-data); stroke-width: 1.2"/>
@@ -89,8 +93,14 @@ text { direction: ltr; unicode-bidi: isolate; white-space: pre; }
 <polygon points="69,1261 75,1264 69,1267 71,1264" style="fill: var(--wire-error)"/>
 <polygon points="85,1261 91,1264 85,1267 87,1264" style="fill: var(--wire-error)"/>
 <polygon points="1493,1261 1499,1264 1493,1267 1495,1264" style="fill: var(--wire-error)"/>
+<rect x="42.98" y="1138" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="1147.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,1144 69,1144" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="92" y="1138.18" width="38.1" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="96" y="1147.65" font-size="10" style="fill: var(--node-title)">bench</text>
+<rect x="42.98" y="1186" width="18.02" height="12" rx="6" style="fill: var(--pill-fill); stroke: var(--ink-muted); stroke-width: 1"/>
+<text x="48.98" y="1195.65" font-size="10" style="fill: var(--ink-muted)">?</text>
+<polyline points="61,1192 69,1192" style="fill: none; stroke: var(--ink-muted); stroke-width: 1.5"/>
 <rect x="94.5" y="1186.18" width="39.6" height="11.64" style="fill: var(--canvas-fill)"/>
 <text x="100" y="1195.65" font-size="10" style="fill: var(--node-title)">steps</text>
 <polygon points="61,1210 61,1222 50.98,1222 49.43,1221.8 47.98,1221.2 46.74,1220.24 45.78,1219 45.18,1217.55 44.98,1216 45.18,1214.45 45.78,1213 46.74,1211.76 47.98,1210.8 49.43,1210.2 50.98,1210" style="fill: var(--pill-fill); stroke: var(--wire-data); stroke-width: 1"/>
